@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neural Net Forward Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:NNGreek;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0370-03FF;font-style:normal;font-weight:100 900}
+:root{--sans:NNGreek,Sarabun,system-ui,sans-serif;--mono:NNGreek,ui-monospace,"Cascadia Mono",Consolas,monospace;--fs:16px;--ink:#1f2430;--mut:#5b6475;--line:#d5d9e2;--soft:#f4f6fa;--panel:#fff;--bg:#eef1f6;--yel:#fff1b8;--yelS:#c99a00;--grn:#d9f2df;--grnS:#2f8a4a;--pos:#2457a6;--neg:#c2571a;--red:#c53030;--acc:#1f3b73;--split:55.5%}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.45}
+select,button,input,textarea{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:.45rem .8rem;align-items:center;padding:.45rem .9rem;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:1.12rem;margin:0;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--mut);font-size:.8rem;margin-left:.4rem}
+.tabs{display:flex;gap:.3rem;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:.15rem .8rem;cursor:pointer;font-size:.9rem;min-height:2.1rem}
+.tab[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#scn{min-height:2.1rem;max-width:100%;border:1px solid var(--line);border-radius:7px;padding:0 .4rem;background:#fff}
+header label{font-size:.9rem;display:flex;gap:.3rem;align-items:center;cursor:pointer}
+input[type=checkbox]{width:1.1rem;height:1.1rem;margin:0}
+#stick{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:.35rem .9rem;display:flex;flex-direction:column;gap:.25rem;box-shadow:0 2px 6px #0000000d}
+#player{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.pb{width:2.3rem;height:2.1rem;border:1px solid var(--line);border-radius:7px;background:var(--soft);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:.85rem}
+.pb svg{width:1.1rem;height:1.1rem;fill:currentColor}
+.pb:disabled{opacity:.38;cursor:default}
+.sep{width:1px;height:1.6rem;background:var(--line);margin:0 .2rem}
+#stepNo{font-family:var(--mono);font-size:.85rem;color:var(--mut);min-width:7.6rem;text-align:center}
+#speed{min-height:2.1rem;border:1px solid var(--line);border-radius:7px;background:#fff}
+#cap{display:flex;gap:.5rem;align-items:flex-start;font-size:.98rem;min-height:3em}
+#capIcon{flex:0 0 auto;width:1.6rem;height:1.6rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;margin-top:.05rem}
+.ic-y{background:var(--yel);color:#7a5800;border:1.5px solid var(--yelS)}
+.ic-g{background:var(--grn);color:var(--grnS);border:1.5px solid var(--grnS)}
+.ic-n{background:var(--soft);color:var(--mut);border:1.5px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,var(--split)) 16px minmax(0,1fr);padding:.7rem .9rem 0;align-items:start}
+.col{display:flex;flex-direction:column;gap:.7rem;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;min-width:0}
+.card h2{font-size:1rem;margin:0 0 .4rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.card h2 .sub{font-weight:400;font-size:.82rem;color:var(--mut)}
+#split{position:relative;align-self:stretch;cursor:col-resize;touch-action:none}
+#split::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
+#split .grip{position:sticky;top:45vh;margin-left:3px;width:10px;height:44px;border-radius:6px;background:#c5cbd8;display:block}
+#split:focus-visible .grip,#split:hover .grip{background:var(--acc)}
+.figbar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.45rem}
+.vbtn,.chip,.btn{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:.1rem .6rem;cursor:pointer;min-height:2rem;font-size:.88rem}
+.vbtn[aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.vbtn:disabled{opacity:.4;cursor:not-allowed}
+.chip{min-width:2rem;padding:.1rem .45rem}
+.grow{flex:1 1 auto}
+.lbl{font-size:.85rem;color:var(--mut)}
+.fig{position:relative;width:100%;aspect-ratio:16/10;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fig svg{width:100%;height:100%;display:block}
+.fig.html{aspect-ratio:auto;min-height:18rem;overflow:auto;padding:.7rem}
+.fig canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.fig canvas.drag{cursor:grabbing}
+.ovl{position:absolute;right:.4rem;top:.4rem;display:flex;flex-direction:column;gap:.25rem}
+.ovl button{width:2.1rem;height:2.1rem;border:1px solid var(--line);border-radius:7px;background:#ffffffe6;cursor:pointer;font-size:1rem;padding:0}
+#hint{font-size:.85rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.45em;margin-top:.3rem}
+#calc{font-family:var(--mono);font-size:.92rem;overflow-x:auto}
+#calc .ln{white-space:normal;overflow-wrap:break-word;padding:.1rem 0}
+#calc .ln.y{background:var(--yel);border-radius:4px;padding:.1rem .3rem}
+#calc .ln.g{background:var(--grn);border-radius:4px;padding:.1rem .3rem}
+.note{font-family:var(--sans);color:var(--mut);font-size:.88rem;white-space:normal}
+table.vt{border-collapse:collapse;font-size:.86rem;width:100%}
+.vt th,.vt td{border-bottom:1px solid var(--line);padding:.22rem .35rem;text-align:left;vertical-align:top}
+.vt td{font-family:var(--mono)}
+.vt th{font-weight:600;color:var(--mut);font-size:.82rem}
+.vt td.u{color:#9aa1ad}
+.vt tr.cur td{background:#f6f8ff}
+.meq{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .45em;margin:.2em 0 .5em}
+.mbox{display:inline-flex;flex-direction:column;align-items:center;gap:.15em}
+.mname{font-family:var(--mono);font-size:.85em}
+.mat{border-collapse:collapse;border-left:.13em solid var(--ink);border-right:.13em solid var(--ink);border-radius:3px}
+.mat td{padding:.08em .4em;font-family:var(--mono);font-size:.84em;text-align:right;min-width:2.6em}
+.mz{font-size:calc(1rem * var(--mz,1))}
+.mz .meq{flex-wrap:nowrap;width:max-content;max-width:none}
+.mz.wrap .meq{flex-wrap:wrap;width:auto}
+.mat td.u{color:#9aa1ad;text-align:center}
+.mat td.hl{background:var(--yel)}
+.mat td.hg{background:var(--grn)}
+.mat td.hw{background:#e6edfb}
+.mat td.hb{background:#fbf0d9}
+.mat td.hb.hw{background:#f1dcae}
+.mat td.bl{border-left:1.5px dashed #a08850}
+.mat td.bt{border-top:1.5px dashed #a08850}
+.mtog{display:inline-flex;gap:.35rem;align-items:center;font-size:.9rem;cursor:pointer;margin-bottom:.4rem;background:#fbf7ee;border:1px solid #e3d3a8;border-radius:7px;padding:.15rem .55rem}
+.shp{font-size:.74em;color:var(--mut);font-family:var(--mono)}
+.op{font-family:var(--mono);font-size:1.05em;padding:0 .1em}
+.chain{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;font-family:var(--mono);font-size:.8rem;color:var(--mut);margin-top:.4rem}
+.chain b{color:var(--ink)}
+.chain span.c{border:1px solid var(--line);border-radius:6px;padding:0 .3rem;background:var(--soft)}
+.chain span.c.on{border-color:var(--acc);color:var(--acc);background:#eef2fb}
+.ok{color:var(--grnS);font-weight:600}
+details{border-top:1px dashed var(--line);padding-top:.4rem;margin-top:.4rem}
+details:first-of-type{border-top:0;margin-top:0;padding-top:0}
+summary{cursor:pointer;font-weight:600;font-size:.92rem}
+.row{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;margin:.35rem 0}
+.row label{display:flex;gap:.3rem;align-items:center;font-size:.9rem;cursor:pointer}
+textarea{width:100%;min-height:6.2rem;font-family:var(--mono);font-size:.88rem;border:1px solid var(--line);border-radius:7px;padding:.35rem .5rem;resize:vertical}
+#dataErr{color:var(--red);font-size:.86rem;min-height:1.2em}
+.wg{overflow-x:auto;margin:.3rem 0 .5rem}
+.wg table{border-collapse:collapse}
+.wg th{font-family:var(--mono);font-size:.78rem;color:var(--mut);font-weight:400;padding:.1rem .25rem}
+.wg td{padding:.08rem .12rem}
+.wg input{width:5.2rem;font-family:var(--mono);font-size:.85rem;border:1px solid var(--line);border-radius:5px;padding:.15rem .25rem;text-align:right}
+.wg input.sel{outline:2px solid var(--acc);background:#eef2fb}
+.wg td.bcol input{background:#fbf7ee}
+.wg .lt{font-size:.85rem;font-weight:600;margin:.2rem 0;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.wg select{border:1px solid var(--line);border-radius:6px;min-height:1.9rem;background:#fff}
+#selBox{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:#eef2fb;border:1px solid #c9d5f0;border-radius:8px;padding:.3rem .5rem;font-size:.88rem}
+#selBox[hidden]{display:none}
+#selBox input[type=range]{flex:1 1 10rem;min-width:8rem}
+#selName{font-family:var(--mono);min-width:5rem}
+#collapse{background:#fffaf0;border-color:#ecd9b0}
+#legend{font-size:.8rem;color:var(--mut);border-top:1px dashed var(--line);padding:.55rem .9rem 1rem;line-height:1.7;margin:.6rem .9rem 0}
+#help{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem}
+#help[hidden]{display:none}
+#help .box{background:var(--panel);max-width:46rem;max-height:86vh;overflow:auto;border-radius:12px;padding:1rem 1.2rem}
+#help h3{margin:.7rem 0 .2rem;font-size:1rem}
+#help p,#help li{font-size:.92rem;margin:.2rem 0}
+kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 .3rem;background:var(--soft);font-size:.82rem}
+.probeChip{font-family:var(--mono);font-size:.82rem;background:#f1eafc;border:1px solid #cdb8ef;border-radius:999px;padding:.05rem .5rem;display:inline-flex;gap:.3rem;align-items:center}
+.probeChip button{border:0;background:none;cursor:pointer;padding:0 .1rem;font-size:.9rem}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#split{display:none}.col+.col{margin-top:.7rem}}
+@media(max-width:600px){:root{--fs:15px}#stepNo{min-width:6rem}.fig{aspect-ratio:1/1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 title="ดูการคำนวณ forward pass ของโครงข่ายประสาทเทียมทีละขั้น">Neural Net Forward Visualizer<small>วิชา 364 · สัปดาห์ 2</small></h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabA" data-g="A">A · Forward pass ทีละขั้น</button>
+    <button class="tab" role="tab" id="tabB" data-g="B">B · Activation และเส้นแบ่ง</button>
+  </div>
+  <select id="scn" aria-label="เลือกสถานการณ์"></select>
+  <label title="ขั้นสีเหลือง: ได้ net input z แล้วแต่ยังไม่ผ่าน activation ถ้าปิด แต่ละ neuron (หรือชั้น) เหลือขั้นสีเขียวขั้นเดียว"><input type="checkbox" id="preSw" checked> แสดงขั้น net input z</label>
+</header>
+
+<div id="stick">
+  <div id="player">
+    <button class="pb" id="firstBtn" title="ไปขั้นแรก (Home)" aria-label="ไปขั้นแรก"><svg viewBox="0 0 24 24"><path d="M5 5h2.5v14H5zM19 5v14L8.5 12z"/></svg></button>
+    <button class="pb" id="backBtn" title="ย้อนหนึ่งขั้น (←)" aria-label="ย้อนหนึ่งขั้น"><svg viewBox="0 0 24 24"><path d="M16 5v14L5 12z"/></svg></button>
+    <button class="pb" id="playBtn" title="เล่น/หยุด (Space)" aria-label="เล่นหรือหยุด"><svg viewBox="0 0 24 24"><path id="playPath" d="M7 5v14l12-7z"/></svg></button>
+    <button class="pb" id="fwdBtn" title="ถัดไปหนึ่งขั้น (→)" aria-label="ถัดไปหนึ่งขั้น"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="pb" id="lastBtn" title="ไปขั้นสุดท้าย (End)" aria-label="ไปขั้นสุดท้าย"><svg viewBox="0 0 24 24"><path d="M5 5v14l10.5-7zM16.5 5H19v14h-2.5z"/></svg></button>
+    <span class="sep"></span>
+    <button class="pb" id="prevLBtn" title="ย้อนไปต้นชั้นก่อนหน้า (PageUp)" aria-label="ย้อนหนึ่งชั้น"><svg viewBox="0 0 24 24"><path d="M12 5v14L3 12zM21 5v14l-9-7z"/></svg></button>
+    <button class="pb" id="nextLBtn" title="ไปชั้นถัดไป (PageDown)" aria-label="ไปชั้นถัดไป"><svg viewBox="0 0 24 24"><path d="M3 5v14l9-7zM12 5v14l9-7z"/></svg></button>
+    <span id="stepNo">ขั้น 1 / 1</span>
+    <select id="speed" aria-label="ความเร็ว" title="ความเร็วเมื่อกดเล่น"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    <span class="grow"></span>
+    <button class="pb" id="fsDown" title="ตัวอักษรเล็กลง (−)" aria-label="ตัวอักษรเล็กลง">A−</button>
+    <button class="pb" id="fsUp" title="ตัวอักษรใหญ่ขึ้น (+)" aria-label="ตัวอักษรใหญ่ขึ้น">A+</button>
+    <button class="pb" id="helpBtn" title="วิธีใช้ (?)" aria-label="วิธีใช้">?</button>
+  </div>
+  <div id="cap" aria-live="polite"><span id="capIcon" class="ic-n">●</span><span id="capText"></span></div>
+</div>
+
+<main>
+  <div class="col" id="left">
+    <section class="card">
+      <div class="figbar">
+        <button class="vbtn" data-v="diag" aria-pressed="true">แผนภาพ neuron</button>
+        <button class="vbtn" data-v="mat" aria-pressed="false">เมทริกซ์</button>
+        <button class="vbtn" data-v="plane" aria-pressed="false">ระนาบ x₁–x₂</button>
+        <span class="grow"></span>
+        <span id="sampleBar" class="row" style="margin:0"></span>
+      </div>
+      <div id="figDiag" class="fig"></div>
+      <div id="figMat" class="fig html" hidden></div>
+      <div id="figPlane" class="fig" hidden>
+        <canvas id="cv" aria-label="ระนาบ x₁–x₂ แสดงค่า output ของโครงข่าย"></canvas>
+        <div class="ovl">
+          <button id="zIn" title="ขยาย (+)" aria-label="ขยาย">+</button>
+          <button id="zOut" title="ย่อ (−)" aria-label="ย่อ">−</button>
+          <button id="zHome" title="มุมมองเริ่มต้น" aria-label="มุมมองเริ่มต้น">⌂</button>
+        </div>
+      </div>
+      <div id="hint"></div>
+    </section>
+    <section class="card" id="planeOpts" hidden>
+      <div class="row" style="margin:0">
+        <label><input type="checkbox" id="hidLines" checked> แสดงเส้น z = 0 ของ neuron ชั้นซ่อนชั้นแรก</label>
+        <span id="accText" class="lbl"></span>
+      </div>
+    </section>
+  </div>
+  <div id="split" role="separator" aria-orientation="vertical" aria-label="ปรับความกว้างซ้าย/ขวา" tabindex="0" aria-valuemin="25" aria-valuemax="75" aria-valuenow="55.5"><span class="grip"></span></div>
+  <div class="col" id="right">
+    <section class="card">
+      <h2>การคำนวณในขั้นนี้ <span class="sub" id="calcSub"></span></h2>
+      <div id="calc"></div>
+    </section>
+    <section class="card" id="miniCard" hidden>
+      <h2>แผนภาพโครงข่าย <span class="sub">ค่าของจุดที่เลือก</span></h2>
+      <div id="figMini" class="fig" style="aspect-ratio:16/9"></div>
+    </section>
+    <section class="card">
+      <h2>ค่าในแต่ละชั้น <span class="sub" id="valSub"></span></h2>
+      <div style="overflow-x:auto"><table class="vt" id="valTab"></table></div>
+    </section>
+    <section class="card" id="collapse" hidden>
+      <h2>ยุบเป็นชั้นเดียว <span class="sub">เมื่อชั้นซ่อนทุกชั้นใช้ identity</span></h2>
+      <div id="collapseBody"></div>
+    </section>
+    <section class="card">
+      <h2>ตั้งค่า</h2>
+      <details open>
+        <summary>ข้อมูลเข้า x</summary>
+        <div class="note" id="dataNote"></div>
+        <textarea id="dataBox" spellcheck="false" aria-label="ข้อมูลเข้า หนึ่งบรรทัดต่อหนึ่งตัวอย่าง"></textarea>
+        <div id="dataErr"></div>
+        <div class="row">
+          <label title="ซ้อนทุกตัวอย่างเป็นเมทริกซ์แล้วคำนวณพร้อมกัน (สไลด์หน้า 36)"><input type="checkbox" id="batchSw"> คำนวณพร้อมกันทุกตัวอย่าง</label>
+          <button class="btn" id="dataReset">คืนข้อมูลตัวอย่าง</button>
+        </div>
+      </details>
+      <details open>
+        <summary>รูปแบบและความละเอียดของขั้น</summary>
+        <div class="row">
+          <span class="lbl">การเขียนเมทริกซ์:</span>
+          <label title="สไลด์หน้า 34–36: x เป็นเวกเตอร์คอลัมน์ W⁽¹⁾ ขนาด 4×3"><input type="radio" name="conv" value="col" checked> แบบสไลด์ z = Wa + b</label>
+          <label title="การบ้าน: หนึ่งแถว = หนึ่งตัวอย่าง W ขนาด (จำนวนเข้า × จำนวน neuron)"><input type="radio" name="conv" value="row"> แบบการบ้าน Z = AW + b</label>
+        </div>
+        <div class="row">
+          <span class="lbl">หนึ่งขั้น =</span>
+          <label><input type="radio" name="gran" value="neuron"> ทีละ neuron</label>
+          <label><input type="radio" name="gran" value="layer"> ทีละชั้น</label>
+        </div>
+        <div class="row">
+          <label title="เขียน b เป็นคอลัมน์สุดท้ายของ W และเพิ่ม 1 ต่อท้าย a (ตรงกับสี่เหลี่ยม 1 ในแผนภาพ) ผลเท่ากับ Wa + b"><input type="checkbox" id="mergeSw"> รวม b เข้าใน W (เพิ่ม 1 ต่อท้าย a)</label>
+        </div>
+      </details>
+      <details open>
+        <summary>น้ำหนัก bias และ activation</summary>
+        <div class="note">คลิกช่องตัวเลขหรือเส้นในแผนภาพเพื่อเลือก แล้วเลื่อนแถบด้านล่างเพื่อดูผลทันที</div>
+        <div id="selBox" hidden><span id="selName"></span><input type="range" id="selRange" min="-30" max="30" step="0.1" aria-label="ปรับค่าที่เลือก"><span id="selVal" class="lbl"></span></div>
+        <div id="wEditor"></div>
+        <button class="btn" id="scnReset">คืนค่าเริ่มต้นของสถานการณ์นี้</button>
+      </details>
+    </section>
+  </div>
+</main>
+<div id="legend"></div>
+
+<div id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="box">
+    <h2 id="helpT" style="margin:0 0 .3rem">วิธีใช้</h2>
+    <h3>สองโหมด</h3>
+    <ul>
+      <li><b>A · Forward pass ทีละขั้น</b>: neuron เดียวตามสไลด์หน้า 18–22 และโครงข่าย 3-4-4-3 ตามสไลด์หน้า 25–36 ดูได้ทั้งแผนภาพ neuron และเมทริกซ์</li>
+      <li><b>B · Activation และเส้นแบ่ง</b>: ระนาบ x₁–x₂ ระบายสีตามค่า ŷ เส้นทึบสีเข้มคือ ŷ = 0.5 neuron เดียวได้เส้นตรงเสมอ ส่วนชั้นซ่อนที่ไม่เป็นเชิงเส้นทำให้เส้นโค้งหรือหักมุมได้ คลิกบนระนาบเพื่อดูการคำนวณของจุดนั้นทีละขั้น</li>
+    </ul>
+    <h3>สีของขั้น</h3>
+    <ul>
+      <li><span class="ic-y" style="padding:0 .35rem;border-radius:4px">▷ เหลือง</span> ได้ net input z = ผลรวมถ่วงน้ำหนัก + bias แล้ว แต่ยังไม่ผ่าน activation</li>
+      <li><span class="ic-g" style="padding:0 .35rem;border-radius:4px">✔ เขียว</span> ได้ a = f(z) ส่งต่อให้ชั้นถัดไป</li>
+      <li>ปิดสวิตช์ "แสดงขั้น net input z" แล้วแต่ละ neuron (หรือชั้น) เหลือขั้นสีเขียวขั้นเดียว ซึ่งแสดงทั้ง z และ a</li>
+    </ul>
+    <h3>สัญลักษณ์</h3>
+    <ul>
+      <li>ตามสไลด์: a⁽¹⁾ = x, z⁽ˡ⁺¹⁾ = W⁽ˡ⁾a⁽ˡ⁾ + b⁽ˡ⁾, a⁽ˡ⁺¹⁾ = f(z⁽ˡ⁺¹⁾) ชั้นสุดท้ายคือ ŷ</li>
+      <li>แบบสไลด์ (คอลัมน์): W⁽ˡ⁾ มีขนาด (จำนวน neuron × จำนวนเข้า) w⁽ˡ⁾ⱼᵢ คือน้ำหนักจากตัวเข้า i ไป neuron j</li>
+      <li>แบบการบ้าน (แถว): หนึ่งแถวคือหนึ่งตัวอย่าง Z = AW + b, W มีขนาด (จำนวนเข้า × จำนวน neuron) คือ Wᵀ ของแบบสไลด์ w⁽ˡ⁾ᵢⱼ คือน้ำหนักจากตัวเข้า i ไป neuron j</li>
+      <li>สวิตช์ "รวม b เข้าใน W": เขียน b เป็นคอลัมน์สุดท้ายของ W (แบบการบ้านเป็นแถวสุดท้าย) และเพิ่ม 1 ต่อท้าย a ตรงกับสี่เหลี่ยม 1 ในแผนภาพ เช่น W⁽¹⁾ 4×3 กับ b⁽¹⁾ กลายเป็น [W⁽¹⁾ | b⁽¹⁾] 4×4 คูณ [x ; 1] 4×1 ได้ผลเท่ากับ W⁽¹⁾x + b⁽¹⁾</li>
+      <li>เส้นทึบสีน้ำเงิน = น้ำหนักบวก, เส้นประสีส้ม = น้ำหนักลบ, ความหนาตามขนาด |w|, สี่เหลี่ยม "1" คือตัวเข้าของ bias</li>
+    </ul>
+    <h3>การควบคุม</h3>
+    <ul>
+      <li><kbd>←</kbd> <kbd>→</kbd> ทีละขั้น · <kbd>Space</kbd> เล่น/หยุด · <kbd>Home</kbd> <kbd>End</kbd> ขั้นแรก/สุดท้าย · <kbd>PageUp</kbd> <kbd>PageDown</kbd> ทีละชั้น · <kbd>−</kbd> <kbd>+</kbd> ขนาดตัวอักษร</li>
+      <li>ระนาบ: ลาก = เลื่อนภาพ · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + ล้อเมาส์ หรือหยิกสองนิ้ว = ซูมรอบตำแหน่งที่ชี้ · คลิกเฉย ๆ = เลือกจุดเพื่อดูการคำนวณ (ภาพไม่ขยับ) · ปุ่ม ⌂ = มุมมองเริ่มต้น</li>
+      <li>ลากเส้นแบ่งกลางหน้าเพื่อปรับความกว้างซ้าย/ขวา ดับเบิลคลิกเพื่อคืนค่า</li>
+      <li>แก้ข้อมูลหรือน้ำหนักแล้ว ระบบคำนวณใหม่และคงขั้นเดิมไว้ ลิงก์ของหน้า (#…) เปิดสถานการณ์เดิมได้</li>
+    </ul>
+    <p style="text-align:right"><button class="btn" id="helpClose">ปิด</button></p>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SUPD={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const SUBD={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+const sup=n=>'⁽'+[...String(n)].map(c=>SUPD[c]).join('')+'⁾';
+const sub=n=>[...String(n)].map(c=>SUBD[c]).join('');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmt(v,d=4){if(!isFinite(v))return String(v);let s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace('-','−');}
+const P=(v,d)=>v<0?'('+fmt(v,d)+')':fmt(v,d);
+const r2=v=>Math.round(v*100)/100;
+const isApx=v=>(fmt(v)==='1'&&v!==1)||(fmt(v)==='0'&&v!==0);
+const fmtA=v=>isApx(v)?'≈ '+fmt(v):fmt(v);
+const eqA=v=>isApx(v)?`≈ ${fmt(v)} (ค่าจริง ${Number(v.toPrecision(3))})`:'= '+fmt(v);
+function fmtE(e){if(e>=1e-4)return fmt(e);const [m,x]=e.toExponential(2).split('e');return '≈ '+m+' × 10^('+x.replace('-','−').replace('+','')+')';}
+const T=m=>m[0].map((_,j)=>m.map(r=>r[j]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+const ACT={sigmoid:{n:'σ',f:z=>1/(1+Math.exp(-z))},relu:{n:'ReLU',f:z=>Math.max(0,z)},identity:{n:'identity',f:z=>z},softmax:{n:'softmax'}};
+function actVec(act,z){if(act==='softmax'){const m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s);}return z.map(ACT[act].f);}
+
+/* ---------- scenarios ---------- */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function flower(n){const R=mulberry(12345),pts=[];for(let k=0;k<n;k++){const x=R()*2-1,y=R()*2-1,r=Math.hypot(x,y),th=Math.atan2(y,x);pts.push([r2(x),r2(y),r<0.7+0.3*Math.sin(6*th)?1:0]);}return pts;}
+function hexW(){const s=50,r0=0.55,W=[],b=[];for(let k=0;k<6;k++){const f=(-15+60*k)*Math.PI/180;W.push([r2(-s*Math.cos(f)),r2(-s*Math.sin(f))]);b.push(r2(s*r0));}return{W,b};}
+const TT=[[0,0],[0,1],[1,0],[1,1]];
+const lab=(f)=>TT.map(([a,b])=>[a,b,f(a,b)]);
+const HEX=hexW();
+const SCN=[
+ {id:'a-neuron',g:'A',title:'neuron เดียว (สไลด์หน้า 18–22)',view:'diag',gran:'neuron',
+  note:'ตัวอย่างจากสไลด์: x = (0.9, 0.2, 0.3), w = (2, 3, −1), b = 0.5, activation σ ได้ z = 2.6 และ σ(z) ≈ 0.93 ลองเปลี่ยน activation เป็น ReLU หรือแก้น้ำหนักดู',
+  W:[[[2,3,-1]]],b:[[0.5]],act:['sigmoid'],X:[[0.9,0.2,0.3]]},
+ {id:'a-net-3443',g:'A',title:'โครงข่าย 3-4-4-3 (สไลด์หน้า 25–35)',view:'diag',gran:'layer',
+  note:'โครงข่ายตามสไลด์: input 3, ชั้นซ่อน 4 และ 4 (σ), output 3 (softmax ตามหน้า 35) น้ำหนักเป็นค่าตัวอย่าง สังเกตรูปร่าง W⁽¹⁾ 4×3, W⁽²⁾ 4×4, W⁽³⁾ 3×4',
+  W:[[[0.5,-1,0.8],[1.2,0.3,-0.6],[-0.7,0.9,0.4],[0.2,0.6,1.1]],[[0.9,-0.4,0.3,0.6],[-0.5,1,0.7,-0.3],[0.4,0.2,-0.8,1],[1.1,-0.6,0.5,0.2]],[[1,-0.7,0.4,0.6],[-0.4,0.8,0.9,-0.5],[0.3,0.5,-1,0.7]]],
+  b:[[0.1,-0.2,0.3,0],[0,0.2,-0.1,0.3],[0.1,0,-0.2]],act:['sigmoid','sigmoid','softmax'],
+  X:[[0.9,0.2,0.3],[0.1,0.8,0.5],[0.4,0.4,0.9],[1,0,0.2]]},
+ {id:'a-net-batch',g:'A',title:'หลายตัวอย่างพร้อมกัน (สไลด์หน้า 36)',view:'mat',gran:'layer',batch:true,
+  note:'ซ้อน 4 ตัวอย่างเป็นเมทริกซ์ x ขนาด 3×4 (แบบสไลด์ หนึ่งคอลัมน์ = หนึ่งตัวอย่าง) สมการเหมือนเดิม เปลี่ยนแค่รูปร่าง ลองสลับเป็นแบบการบ้าน (หนึ่งแถว = หนึ่งตัวอย่าง)',
+  from:'a-net-3443'},
+ {id:'a-xor-hand',g:'A',title:'คิดมือได้: 2-2-1 แบบ logic gate (z = ±10)',view:'diag',gran:'neuron',
+  note:'คิดได้ด้วยบวก ลบ คูณ ใช้หลักจากการบ้าน: σ(z) ≈ 0 เมื่อ z ≤ −10 และ σ(z) ≈ 1 เมื่อ z ≥ 10 neuron h₁ ทำหน้าที่ OR, h₂ ทำหน้าที่ NAND, output ทำหน้าที่ AND ของทั้งสอง จึงได้ XOR',
+  W:[[[20,20],[-20,-20]],[[20,20]]],b:[[-10,30],[-30]],act:['sigmoid','sigmoid'],X:TT.map(r=>r.slice()),labels:[0,1,1,0]},
+ {id:'b-and',g:'B',title:'AND ด้วย neuron เดียว',view:'plane',gran:'neuron',box:[-0.6,1.6],
+  note:'z = 20x₁ + 20x₂ − 30 มากกว่า 0 เฉพาะเมื่อ x₁ = x₂ = 1 เส้นแบ่ง ŷ = 0.5 คือเส้นตรง z = 0 ลองเลือก b แล้วเลื่อนแถบเพื่อขยับเส้น',
+  W:[[[20,20]]],b:[[-30]],act:['sigmoid'],X:TT.map(r=>r.slice()),labels:[0,0,0,1]},
+ {id:'b-or',g:'B',title:'OR ด้วย neuron เดียว',view:'plane',gran:'neuron',box:[-0.6,1.6],
+  note:'เปลี่ยนเพียง b จาก −30 (AND) เป็น −10 เส้นแบ่งเลื่อนขนานลงมา ทิศของเส้นขึ้นกับ w₁, w₂ ส่วนตำแหน่งขึ้นกับ b',
+  W:[[[20,20]]],b:[[-10]],act:['sigmoid'],X:TT.map(r=>r.slice()),labels:[0,1,1,1]},
+ {id:'b-xor-1',g:'B',title:'XOR ด้วย neuron เดียว (ทำไม่ได้)',view:'plane',gran:'neuron',box:[-0.6,1.6],
+  note:'neuron เดียว (เหมือน logistic regression) ได้เส้นแบ่งเป็นเส้นตรงเสมอ (สไลด์หน้า 23) ลองปรับ w₁, w₂, b ดู จะถูกได้มากที่สุด 3 จาก 4 จุด',
+  W:[[[20,20]]],b:[[-10]],act:['sigmoid'],X:TT.map(r=>r.slice()),labels:[0,1,1,0]},
+ {id:'b-xor-2',g:'B',title:'XOR ด้วยชั้นซ่อน 2 neuron',view:'plane',gran:'neuron',box:[-0.6,1.6],
+  note:'ชั้นซ่อนสองเส้น (h₁ = OR, h₂ = NAND) แล้ว output รวมด้วย AND ได้แถบระหว่างเส้นทั้งสอง ลองเปลี่ยน activation ชั้นซ่อนเป็น identity แล้วดูว่าเส้นแบ่งกลับเป็นเส้นตรง',
+  from:'a-xor-hand'},
+ {id:'b-identity',g:'B',title:'identity ทุกชั้นซ่อน → ยุบเหลือชั้นเดียว',view:'plane',gran:'layer',box:[-0.6,1.6],
+  note:'ชั้นซ่อนใช้ identity จึงเป็นการแปลงเชิงเส้นซ้อนกัน ยุบได้เป็น W_eq, b_eq ชั้นเดียว (เทียบงานที่ 2 ของการบ้านสัปดาห์ 2) เส้นแบ่งจึงเป็นเส้นตรง ลองเปลี่ยนชั้นซ่อนเป็น σ หรือ ReLU',
+  W:[[[1,2],[2,-1]],[[3,2]]],b:[[-0.5,0.5],[-1]],act:['identity','sigmoid'],X:TT.map(r=>r.slice()),labels:[0,1,1,0]},
+ {id:'b-hexagon',g:'B',title:'ชั้นซ่อน 6 neuron → หกเหลี่ยม (ข้อมูลดอกไม้แบบการบ้าน 3)',view:'plane',gran:'layer',box:[-1.15,1.15],
+  note:'แต่ละ neuron ชั้นซ่อนแบ่งระนาบด้วยเส้นตรงหนึ่งเส้น output (≈ AND ของทั้ง 6: z = 20·Σa − 110 เป็นบวกเมื่อ a ≈ 1 ครบทั้ง 6) ได้รูปหกเหลี่ยม จุดข้อมูลสร้างด้วยสูตรดอกไม้ 6 กลีบแบบการบ้านสัปดาห์ 3 (ไม่ใช่จุดชุดเดียวกัน) น้ำหนักตั้งด้วยมือ สัปดาห์ 3 จะให้ backpropagation หาน้ำหนักเอง',
+  W:[HEX.W,[[20,20,20,20,20,20]]],b:[HEX.b,[-110]],act:['sigmoid','sigmoid'],X:[[0.3,0.2]],points:flower(300)},
+];
+SCN.forEach(s=>{if(s.from){const f=SCN.find(t=>t.id===s.from);for(const k of['W','b','act','X','labels'])if(!(k in s)&&k in f)s[k]=clone(f[k]);}});
+const byId=id=>SCN.find(s=>s.id===id);
+
+/* ---------- state ---------- */
+const S={sc:null,net:null,X:null,labels:null,conv:'col',gran:'layer',pre:true,batch:false,sample:0,probe:null,view:'diag',steps:[],k:0,F:null,playing:false,timer:0,speed:1,pv:null,sel:null,dragging:false,hidLines:true,merge:false};
+const L=()=>S.net.W.length;
+const sizes=()=>[S.net.W[0][0].length,...S.net.W.map(w=>w.length)];
+const single=()=>L()===1&&S.net.W[0].length===1;
+const planeOK=()=>sizes()[0]===2&&sizes()[L()]===1;
+function baseInputs(){return S.probe?[S.probe]:S.X;}
+function inputsUsed(){const b=baseInputs();return S.batch?b:[b[Math.min(S.sample,b.length-1)]];}
+function dispIdx(){return S.batch?Math.min(S.sample,baseInputs().length-1):0;}
+function sampleNo(){return S.probe?null:(S.batch?dispIdx():Math.min(S.sample,S.X.length-1))+1;}
+
+function forward(net,Xs){const A=[Xs.map(r=>r.slice())],Z=[];for(let p=0;p<net.W.length;p++){const W=net.W[p],b=net.b[p];const Zp=A[p].map(a=>W.map((row,j)=>row.reduce((s,w,i)=>s+w*a[i],0)+b[j]));Z.push(Zp);A.push(Zp.map(z=>actVec(net.act[p],z)));}return{A,Z};}
+
+/* ---------- steps ---------- */
+function buildSteps(){const st=[{t:'start',p:-1,j:-1}],n=L();
+ for(let p=0;p<n;p++){const h=S.net.W[p].length,sm=S.net.act[p]==='softmax';
+  if(S.gran==='layer'){if(S.pre)st.push({t:'z',p,j:-1});st.push({t:'a',p,j:-1});}
+  else if(sm){if(S.pre)for(let j=0;j<h;j++)st.push({t:'z',p,j});st.push({t:'a',p,j:-1});}
+  else for(let j=0;j<h;j++){if(S.pre)st.push({t:'z',p,j});st.push({t:'a',p,j});}}
+ st.push({t:'end',p:n-1,j:-1});return st;}
+function known(k){const z=new Set(),a=new Set();for(let i=0;i<=k&&i<S.steps.length;i++){const s=S.steps[i];if(s.t!=='z'&&s.t!=='a')continue;const h=S.net.W[s.p].length,js=s.j<0?[...Array(h).keys()]:[s.j];for(const j of js){z.add(s.p+':'+j);if(s.t==='a')a.add(s.p+':'+j);}}return{z,a};}
+
+/* ---------- symbols ---------- */
+const wSym=(p,j,i)=>single()?'w'+sub(i+1):'w'+sup(p+1)+(S.conv==='col'?sub(j+1)+sub(i+1):sub(i+1)+sub(j+1));
+const xSym=(p,i)=>p===0?'x'+sub(i+1):'a'+sup(p+1)+sub(i+1);
+const zSym=(p,j)=>single()?'z':'z'+sup(p+2)+sub(j+1);
+const aSym=(p,j)=>single()?'a':'a'+sup(p+2)+sub(j+1);
+const bSym=(p,j)=>single()?'b':'b'+sup(p+1)+sub(j+1);
+const actName=p=>ACT[S.net.act[p]].n;
+function shapeIn(p){const d=sizes()[p],n=inputsUsed().length;return S.conv==='col'?d+'×'+n:n+'×'+d;}
+function shapeW(p){const h=sizes()[p+1],d=sizes()[p];return S.conv==='col'?h+'×'+d:d+'×'+h;}
+function shapeB(p){const h=sizes()[p+1];return S.conv==='col'?h+'×1':'1×'+h;}
+function wbName(p){return S.conv==='col'?`[W${sup(p+1)} | b${sup(p+1)}]`:`[W${sup(p+1)} ; b${sup(p+1)}]`;}
+function wbShape(p){const h=sizes()[p+1],d=sizes()[p]+1;return S.conv==='col'?h+'×'+d:d+'×'+h;}
+function in1Name(p){const a=p===0?'x':'a'+sup(p+1),A=p===0?'X':'A'+sup(p+1);return S.conv==='col'?`[${a} ; 1]`:`[${A} | 1]`;}
+function in1Shape(p){const d=sizes()[p]+1,n=inputsUsed().length;return S.conv==='col'?d+'×'+n:n+'×'+d;}
+function shapeOut(p){const h=sizes()[p+1],n=inputsUsed().length;return S.conv==='col'?h+'×'+n:n+'×'+h;}
+const vec=(v,d=4)=>'['+v.map(x=>fmt(x,d)).join(', ')+']';
+
+/* ---------- caption & calc ---------- */
+function stepColor(s){return s.t==='z'?'y':s.t==='start'?'n':'g';}
+function eqLayer(p){if(S.merge)return (S.conv==='col'?'z':'Z')+sup(p+2)+' = '+(S.conv==='col'?wbName(p)+'·'+in1Name(p):in1Name(p)+'·'+wbName(p));return S.conv==='col'?`z${sup(p+2)} = W${sup(p+1)}a${sup(p+1)} + b${sup(p+1)}`:`Z${sup(p+2)} = A${sup(p+1)}W${sup(p+1)} + b${sup(p+1)}`;}
+function shapeLine(p){if(S.merge){const c=S.conv==='col',d1=sizes()[p]+1;return c?`รูปร่าง: (${wbShape(p)})·(${in1Shape(p)}) → ตัวกลาง ${d1} = ${d1} ✓ ได้ ${shapeOut(p)} โดยไม่ต้องบวก b แยก`:`รูปร่าง: (${in1Shape(p)})·(${wbShape(p)}) → ตัวกลาง ${d1} = ${d1} ✓ ได้ ${shapeOut(p)} โดยไม่ต้องบวก b แยก`;}const c=S.conv==='col';const inS=shapeIn(p),wS=shapeW(p),bS=shapeB(p),oS=shapeOut(p);const d=sizes()[p];
+ return c?`รูปร่าง: (${wS})·(${inS}) → ตัวกลาง ${d} = ${d} ✓ ได้ ${oS} แล้วบวก b (${bS}) ทุกคอลัมน์`:`รูปร่าง: (${inS})·(${wS}) → ตัวกลาง ${d} = ${d} ✓ ได้ ${oS} แล้วบวก b (${bS}) ทุกแถว`;}
+function capText(s){const ds=dispIdx(),F=S.F,n=L();const sn=sampleNo();const who=S.probe?`จุดที่คลิก (${fmt(S.probe[0],2)}, ${fmt(S.probe[1],2)})`:(S.batch?`ทั้ง ${inputsUsed().length} ตัวอย่าง`:`ตัวอย่างที่ ${sn}`);
+ if(s.t==='start')return S.batch&&!S.probe?`เริ่ม: a${sup(1)} = x ซ้อน ${inputsUsed().length} ตัวอย่างเป็นเมทริกซ์ ${shapeIn(0)}`:`เริ่ม: a${sup(1)} = x ของ${who} = ${vec(F.A[0][ds])}`;
+ if(s.t==='end'){const y=F.A[n][ds];let t=`ได้ ŷ = a${sup(n+1)} = ${vec(y)}`+(S.batch&&!S.probe?` (ตัวอย่างที่ ${ds+1})`:'');if(y.length===1&&S.net.act[n-1]==='sigmoid')t+=` → ŷ ${y[0]>=0.5?'≥':'<'} 0.5 จึงทำนายคลาส ${y[0]>=0.5?1:0}`;else if(y.length>1)t+=` → ค่ามากที่สุดคือ ŷ${sub(y.indexOf(Math.max(...y))+1)}`;return t;}
+ const p=s.p,h=S.net.W[p].length;
+ if(s.t==='z'){if(s.j>=0)return`คำนวณ net input ${zSym(p,s.j)} = ผลรวมถ่วงน้ำหนัก + bias = ${fmt(F.Z[p][ds][s.j])} … ยังไม่ผ่าน activation จึงยังไม่ได้ ${aSym(p,s.j)}`;
+  return`คำนวณ net input ทั้งชั้น ${eqLayer(p)} ได้ ${shapeOut(p)} … ยังไม่ผ่าน activation จึงยังไม่ได้ a${sup(p+2)}`;}
+ if(S.net.act[p]==='softmax')return`ได้ a${sup(p+2)} = softmax(z${sup(p+2)}) = ${vec(F.A[p+1][ds])} ผลรวมเท่ากับ 1`;
+ if(s.j>=0)return`ได้ ${aSym(p,s.j)} = ${actName(p)}(${zSym(p,s.j)}) = ${actName(p)}(${fmt(F.Z[p][ds][s.j])}) ${isApx(F.A[p+1][ds][s.j])?'≈':'='} ${fmt(F.A[p+1][ds][s.j])}`;
+ return`ได้ a${sup(p+2)} = ${actName(p)}(z${sup(p+2)}) ทั้งชั้น = ${vec(F.A[p+1][ds])}`;}
+function zLines(p,j,ds){const W=S.net.W[p],b=S.net.b[p],a=S.F.A[p][ds],d=a.length,out=[];
+ out.push(`${zSym(p,j)} = `+[...Array(d).keys()].map(i=>wSym(p,j,i)+'·'+xSym(p,i)).join(' + ')+' + '+bSym(p,j)+(S.merge?'·1':''));
+ out.push('&nbsp;&nbsp;&nbsp;= '+[...Array(d).keys()].map(i=>`(${fmt(W[j][i])})(${fmt(a[i])})`).join(' + ')+' + '+(S.merge?`(${fmt(b[j])})(1)`:P(b[j])));
+ out.push('&nbsp;&nbsp;&nbsp;= '+fmt(S.F.Z[p][ds][j]));return out;}
+function aLines(p,j,ds){const z=S.F.Z[p][ds][j],a=S.F.A[p+1][ds][j],act=S.net.act[p];const A=aSym(p,j),Zs=zSym(p,j);
+ if(act==='sigmoid'){const e=Math.exp(-z);let t=`${A} = σ(${Zs}) = 1 / (1 + e^(${fmt(-z)})) = 1 / (1 + ${fmtE(e)}) ${eqA(a)}`;if(Math.abs(z)>=9.5)t+=` <span class="note">(${z>0?'z ≈ 10 หรือมากกว่า จึง σ ≈ 1':'z ≈ −10 หรือน้อยกว่า จึง σ ≈ 0'} ตามหลักในการบ้าน)</span>`;return[t];}
+ if(act==='relu')return[`${A} = ReLU(${Zs}) = max(0, ${fmt(z)}) = ${fmt(a)}`];
+ return[`${A} = ${Zs} = ${fmt(a)} <span class="note">(identity ไม่เปลี่ยนค่า)</span>`];}
+function softLines(p,ds){const z=S.F.Z[p][ds],e=z.map(Math.exp),s=e.reduce((x,y)=>x+y,0),out=[];
+ out.push(`e^(z): `+e.map((v,j)=>`e^(${fmt(z[j])}) = ${fmt(v)}`).join(', '));
+ out.push(`Σ e^(z) = ${e.map(v=>fmt(v)).join(' + ')} = ${fmt(s)}`);
+ e.forEach((v,j)=>out.push(`${aSym(p,j)} = ${fmt(v)} / ${fmt(s)} = ${fmt(v/s)}`));return out;}
+function calcHTML(s){const ds=dispIdx(),F=S.F,n=L(),nn=inputsUsed().length,multi=S.batch&&nn>1;const H=[];const ln=(t,c='')=>H.push(`<div class="ln ${c}">${t}</div>`);const note=t=>H.push(`<div class="note">${t}</div>`);
+ if(s.t==='start'){ln(`a${sup(1)} = x = ${vec(F.A[0][ds])}${S.conv==='col'?'ᵀ':''}`);if(multi)note(`ซ้อน ${nn} ตัวอย่าง: แบบสไลด์ หนึ่งคอลัมน์ = หนึ่งตัวอย่าง (${shapeIn(0)}) · แบบการบ้าน หนึ่งแถว = หนึ่งตัวอย่าง`);
+  note(`โครงข่าย ${sizes().join('-')} มีพารามิเตอร์ ${S.net.W.reduce((t,W)=>t+W.length*W[0].length+W.length,0)} ตัว (น้ำหนัก + bias)`);if(S.sc.note)note(S.sc.note);return H.join('');}
+ if(s.t==='end'){const y=F.A[n][ds];ln(`ŷ = a${sup(n+1)} = ${vec(y)}`,'g');if(multi)note('ทุกตัวอย่าง: '+F.A[n].map((r,i)=>`#${i+1} ${vec(r,3)}`).join(' · '));
+  const lb=curLabels();if(lb&&!S.probe){const yy=lb[S.batch?ds:Math.min(S.sample,S.X.length-1)];if(yy!=null&&y.length===1)note(`ค่าจริงของตัวอย่างนี้ y = ${yy} · ทำนาย ${y[0]>=0.5?1:0} ${(y[0]>=0.5?1:0)===yy?'<span class="ok">ถูก</span>':'<b style="color:var(--red)">ผิด</b>'}`);}return H.join('');}
+ const p=s.p,h=S.net.W[p].length,sm=S.net.act[p]==='softmax';const js=s.j>=0?[s.j]:[...Array(h).keys()];
+ if(s.j<0){ln(eqLayer(p));note(shapeLine(p));}
+ if(s.t==='z'||!S.pre||(s.t==='a'&&sm&&!S.pre)){for(const j of js)zLines(p,j,ds).forEach((t,i)=>ln(t,i===2?'y':''));}
+ if(s.t==='z'){if(multi)js.forEach(j=>note(`${zSym(p,j)} ของทุกตัวอย่าง: ${vec(F.Z[p].map(r=>r[j]))}`));note(`ยังไม่ผ่าน activation (${actName(p)}) จึงยังไม่ได้ ${s.j>=0?aSym(p,s.j):'a'+sup(p+2)}`);if(multi)note(`แสดงการแทนค่าของตัวอย่างที่ ${ds+1} ตัวอย่างอื่นคิดแบบเดียวกัน`);return H.join('');}
+ if(sm)softLines(p,ds).forEach((t,i,a)=>ln(t,i>=2?'g':''));else{if(S.pre&&s.j>=0)ln(`${zSym(p,s.j)} = ${fmt(F.Z[p][ds][s.j])} (จากขั้นก่อน)`);for(const j of js)aLines(p,j,ds).forEach(t=>ln(t,'g'));}
+ if(multi)note(`a${sup(p+2)} ของทุกตัวอย่าง: `+F.A[p+1].map((r,i)=>`#${i+1} ${vec(js.map(j=>r[j]),3)}`).join(' · '));
+ return H.join('');}
+
+/* ---------- diagram ---------- */
+function focusSet(s){if(!s||(s.t!=='z'&&s.t!=='a'))return null;const h=S.net.W[s.p].length;return{p:s.p,js:new Set(s.j<0?[...Array(h).keys()]:[s.j])};}
+function diagramSVG(small){const sz=sizes(),nL=sz.length,net=S.net,K=known(S.k),s=S.steps[S.k],fc=focusSet(s),ds=dispIdx(),F=S.F;
+ const box=$(small?'#figMini':'#figDiag').getBoundingClientRect();const bw=box.width||820,bh=box.height||500;const VW=Math.round(Math.max(small?420:440,Math.min(small?600:820,bw*1.25))),VH=Math.round(VW*bh/bw)||500,top=small?50:72,bot=small?46:76,avail=VH-top-bot;const maxN=Math.max(...sz);
+ const r=Math.max(small?11:14,Math.min(small?19:28,avail/(maxN*2.6)));const gap=Math.min(avail/maxN,r*3.3);
+ const X0=small?60:84,X1=VW-(small?60:84);const xs=sz.map((_,l)=>X0+l*(X1-X0)/(nL-1));
+ const Y=(l,i)=>top+avail/2+(i-(sz[l]-1)/2)*gap;const bY=VH-bot+(small?14:24);
+ let maxW=0;net.W.forEach((W,p)=>{W.forEach(row=>row.forEach(w=>maxW=Math.max(maxW,Math.abs(w))));net.b[p].forEach(v=>maxW=Math.max(maxW,Math.abs(v)));});maxW=maxW||1;
+ const E=[],HIT=[],LBL=[],N=[];const totalE=sz.slice(1).reduce((t,h,l)=>t+h*(sz[l]+1),0);
+ const showAll=!fc&&totalE<=9;
+ for(let p=0;p<nL-1;p++){const W=net.W[p];for(let j=0;j<sz[p+1];j++){const act=fc&&fc.p===p&&fc.js.has(j);
+  for(let i=-1;i<sz[p];i++){const w=i<0?net.b[p][j]:W[j][i];const x1=xs[p]+(i<0?0:r),y1=i<0?bY:Y(p,i),x2=xs[p+1]-r,y2=Y(p+1,j);
+   const op=fc?(act?1:.13):.55;const sw=(.7+3.3*Math.abs(w)/maxW)*(small?.8:1);const col=w>=0?'var(--pos)':'var(--neg)';
+   const isSel=S.sel&&S.sel.p===p&&S.sel.j===j&&S.sel.i===i;
+   if(isSel)E.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f2c94c" stroke-width="${sw+7}" stroke-linecap="round" opacity=".9"/>`);
+   E.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" ${w<0?'stroke-dasharray="6 4"':''} opacity="${op}"/>`);
+   HIT.push(`<line class="hit" data-p="${p}" data-j="${j}" data-i="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="12" style="cursor:pointer;pointer-events:stroke"><title>${i<0?bSym(p,j):wSym(p,j,i)} = ${fmt(w)} (คลิกเพื่อปรับ)</title></line>`);
+   if((act&&(s.j>=0||sz[p]*sz[p+1]<=6))||showAll||isSel){const t=i<0?.32:.26;const lx=x1+(x2-x1)*t,ly=y1+(y2-y1)*t;const txt=fmt(w,2);
+    LBL.push(`<g><rect x="${lx-txt.length*3.9-4}" y="${ly-9}" width="${txt.length*7.8+8}" height="17" rx="4" fill="#fff" stroke="${col}" stroke-width=".8"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12.5" fill="${col}" font-family="var(--mono)">${txt}</text></g>`);}}}
+  N.push(`<rect x="${xs[p]-r*.55}" y="${bY-r*.55}" width="${r*1.1}" height="${r*1.1}" rx="3" fill="#fbf0d9" stroke="#a08850"/><text x="${xs[p]}" y="${bY+4.5}" text-anchor="middle" font-size="${small?11:13}">1</text>`);
+  if(!small)N.push(`<text x="${(xs[p]+xs[p+1])/2}" y="${VH-10}" text-anchor="middle" font-size="13" fill="var(--mut)" font-family="var(--mono)">${S.merge?wbName(p)+' '+wbShape(p):'W'+sup(p+1)+' '+shapeW(p)+' · b'+sup(p+1)+' '+shapeB(p)}</text>`);}
+ for(let l=0;l<nL;l++){for(let i=0;i<sz[l];i++){const x=xs[l],y=Y(l,i);let fill='#fff',stroke='#9aa3b5',sw=1.5,t1='',t2='';
+   if(l===0){fill='#e8f0fd';stroke='#4a78c2';t2=fmt(F.A[0][ds][i],2);}
+   else{const key=(l-1)+':'+i;const zk=K.z.has(key),ak=K.a.has(key);const zv=F.Z[l-1][ds][i],av=F.A[l][ds][i];
+    if(ak){fill='var(--grn)';stroke='var(--grnS)';t2=fmt(av,r>=20?3:2);t1=r>=20?'z '+fmt(zv,2):'';}else if(zk){fill='var(--yel)';stroke='var(--yelS)';t2='z '+fmt(zv,2);}
+    if(l===nL-1&&!ak&&!zk)stroke='#d08a3a';
+    if(fc&&fc.p===l-1&&fc.js.has(i))sw=3.2;}
+   N.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
+   if(t1)N.push(`<text x="${x}" y="${y-r*.28}" text-anchor="middle" font-size="${Math.max(9,r*.38)}" fill="var(--mut)" font-family="var(--mono)">${t1}</text>`);
+   if(t2)N.push(`<text x="${x}" y="${y+(t1?r*.38:4)}" text-anchor="middle" font-size="${Math.max(10,r*(t1?.5:.46))}" font-weight="600" font-family="var(--mono)">${t2}</text>`);
+   if(l===0)N.push(`<text x="${x-r-7}" y="${y+4}" text-anchor="end" font-size="${small?12:14}">x${sub(i+1)}</text>`);
+   if(l===nL-1)N.push(`<text x="${x+r+7}" y="${y+4}" font-size="${small?12:14}">ŷ${sub(i+1)}</text>`);
+   else if(l>0&&!small&&sz[l]<=6)N.push(`<text x="${x}" y="${y-r-4}" text-anchor="middle" font-size="11" fill="var(--mut)">${single()?'':(L()===2&&sz[1]<=6?'h'+sub(i+1):'')}</text>`);}
+  const head=l===0?'input':l===nL-1?'output':'hidden';const hs=small?11.5:13.5;
+  N.push(`<text x="${xs[l]}" y="${small?16:22}" text-anchor="middle" font-size="${hs}" font-weight="600">ชั้น ${l+1} · ${head}</text>`);
+  N.push(`<text x="${xs[l]}" y="${small?32:42}" text-anchor="middle" font-size="${hs-1}" fill="var(--mut)" font-family="var(--mono)">${l===0?'a⁽¹⁾ = x':'a'+sup(l+1)+(l===nL-1?' = ŷ':'')+' · f = '+actName(l-1)}</text>`);}
+ return`<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="แผนภาพโครงข่าย ${sz.join('-')}" font-family="var(--sans)">${E.join('')}${LBL.join('')}${N.join('')}${HIT.join('')}</svg>`;}
+
+/* ---------- matrix view ---------- */
+function matBox(name,M,shape,cls){return`<span class="mbox"><span class="mname">${name}</span><table class="mat">${M.map((row,ri)=>'<tr>'+row.map((v,ci)=>{const c=cls?cls(ri,ci):'';return`<td class="${c}">${v===null?'?':fmt(v,3)}</td>`;}).join('')+'</tr>').join('')}</table><span class="shp">${shape}</span></span>`;}
+function matHTML(){const s=S.steps[S.k],p=s.p<0?0:s.p,K=known(S.k),fc=focusSet(s),F=S.F,col=S.conv==='col';const h=sizes()[p+1];
+ const idx=S.batch?[...Array(inputsUsed().length).keys()]:[0];const ins=idx.map(i=>F.A[p][i]);
+ const zk=j=>K.z.has(p+':'+j),ak=j=>K.a.has(p+':'+j),on=j=>fc&&fc.p===p&&fc.js.has(j);
+ const Zr=idx.map(i=>F.Z[p][i].map((v,j)=>zk(j)?v:null)),Ar=idx.map(i=>F.A[p+1][i].map((v,j)=>ak(j)?v:null));
+ const W=S.net.W[p],b=S.net.b[p];let H='';
+ const zc=(t)=>(ri,ci)=>{const j=col?ri:ci;const v=(col?(t==='z'?Zr:Ar)[ci][j]:(t==='z'?Zr:Ar)[ri][j]);return v===null?'u':(on(j)?(t==='z'?'hl':'hg'):'');};
+ const wc=(ri,ci)=>on(col?ri:ci)?'hw':'';const bc=(ri,ci)=>'hb'+(on(col?ri:ci)?' hw':'');const d=sizes()[p];
+ const inName=p===0?(col?'a⁽¹⁾ = x':'A⁽¹⁾ = X'):(col?'a'+sup(p+1):'A'+sup(p+1));
+ const zN=col?'z'+sup(p+2):'Z'+sup(p+2),aN=col?'a'+sup(p+2):'A'+sup(p+2);
+ H+=`<label class="mtog" title="เขียน b เป็นส่วนหนึ่งของ W และเพิ่ม 1 ต่อท้าย a"><input type="checkbox" data-merge ${S.merge?'checked':''}> รวม b เข้าใน W (เพิ่ม 1 ต่อท้าย a)</label>`;
+ if(S.merge){const ins1=ins.map(r=>r.concat([1]));
+  const wbc=col?(ri,ci)=>(ci===d?'hb bl':'')+(on(ri)?' hw':''):(ri,ci)=>(ri===d?'hb bt':'')+(on(ci)?' hw':'');
+  const ic=col?(ri,ci)=>ri===d?'hb bt':'':(ri,ci)=>ci===d?'hb bl':'';
+  const WB=col?W.map((r,j)=>r.concat([b[j]])):T(W).concat([b]);
+  const mz1=col?`${matBox(zN,T(Zr),shapeOut(p),zc('z'))}<span class="op">=</span>${matBox(wbName(p),WB,wbShape(p),wbc)}<span class="op">·</span>${matBox(in1Name(p),T(ins1),in1Shape(p),ic)}`
+              :`${matBox(zN,Zr,shapeOut(p),zc('z'))}<span class="op">=</span>${matBox(in1Name(p),ins1,in1Shape(p),ic)}<span class="op">·</span>${matBox(wbName(p),WB,wbShape(p),wbc)}`;
+  H+=`<div class="meq">${mz1}</div><div class="meq">${matBox(aN,col?T(Ar):Ar,shapeOut(p),zc('a'))}<span class="op">=</span><span class="mname">${actName(p)}(${zN})</span></div>`;}
+ else if(col){H+=`<div class="meq">${matBox(zN,T(Zr),shapeOut(p),zc('z'))}<span class="op">=</span>${matBox('W'+sup(p+1),W,shapeW(p),wc)}<span class="op">·</span>${matBox(inName,T(ins),shapeIn(p))}<span class="op">+</span>${matBox('b'+sup(p+1),b.map(v=>[v]),shapeB(p),bc)}</div>`;
+  H+=`<div class="meq">${matBox(aN,T(Ar),shapeOut(p),zc('a'))}<span class="op">=</span><span class="mname">${actName(p)}(${zN})</span></div>`;}
+ else{H+=`<div class="meq">${matBox(zN,Zr,shapeOut(p),zc('z'))}<span class="op">=</span>${matBox(inName,ins,shapeIn(p))}<span class="op">·</span>${matBox('W'+sup(p+1),T(W),shapeW(p),wc)}<span class="op">+</span>${matBox('b'+sup(p+1),[b],shapeB(p),bc)}</div>`;
+  H+=`<div class="meq">${matBox(aN,Ar,shapeOut(p),zc('a'))}<span class="op">=</span><span class="mname">${actName(p)}(${zN})</span></div>`;}
+ H=`<div class="mz" id="mz">${H}</div>`;
+ H+=`<div class="note">${shapeLine(p)}</div>`;
+ if(S.merge)H+=`<div class="note">${col?'b เป็นคอลัมน์สุดท้ายของ W และมี 1 ต่อท้าย a':'b เป็นแถวสุดท้ายของ W และมีคอลัมน์ 1 ต่อท้าย A'} (ช่องสีครีม ตรงกับสี่เหลี่ยม 1 ในแผนภาพ) ผลคูณได้ค่าเท่ากับ ${col?'Wa + b':'AW + b'} ทุกช่อง · จำนวน${col?'คอลัมน์':'แถว'}ของ ${wbName(p)} = ${d+1} = จำนวนเส้นที่เข้าแต่ละ neuron ในแผนภาพ (รวมเส้นจาก 1)${col?'':' · การบ้านสัปดาห์ 3 ใช้แบบนี้กับชั้นแรก: x_mat มีคอลัมน์ 1 และ W_1 ขนาด 3×h'}</div>`;
+ else H+=`<div class="note">b แยกเป็นอีกก้อน (ช่องสีครีม = เส้นจากสี่เหลี่ยม 1 ในแผนภาพ) จึงไม่นับเป็น${col?'คอลัมน์':'แถว'}ของ W · เปิด "รวม b เข้าใน W" เพื่อดูแบบที่รวมกัน</div>`;
+ if(!col&&!S.merge)H+=`<div class="note">แบบการบ้าน: หนึ่งแถว = หนึ่งตัวอย่าง และ W ในแบบนี้คือ Wᵀ ของแบบสไลด์ (การบ้านสัปดาห์ 3 รวม b ไว้ใน W โดยเพิ่มคอลัมน์ที่เป็น 1 ทั้งหมดต่อท้าย x)</div>`;
+ const ch=[`<span class="c">a⁽¹⁾ ${shapeIn(0)}</span>`];for(let q=0;q<L();q++)ch.push(`→ <span class="c ${q===p?'on':''}">${S.merge?wbName(q)+' '+wbShape(q):'W'+sup(q+1)+' '+shapeW(q)} → z${sup(q+2)} ${shapeOut(q)} → ${ACT[S.net.act[q]].n} → a${sup(q+2)}</span>`);
+ H+=`<div class="chain"><b>ทุกชั้น:</b> ${ch.join(' ')}</div>`;
+ H+=`<div class="note" style="margin-top:.3rem">กำลังแสดงชั้นของขั้นปัจจุบัน ใช้ PageUp / PageDown เพื่อข้ามทีละชั้น ช่อง ? คือค่าที่ยังไม่ได้คำนวณ</div>`;return H;}
+
+/* ---------- values table, collapse ---------- */
+function valTable(){const K=known(S.k),F=S.F,ds=dispIdx(),s=S.steps[S.k];let H=`<tr><th>ชั้น</th><th>รูปร่าง</th><th>z</th><th>a</th></tr>`;
+ H+=`<tr class="${s.t==='start'?'cur':''}"><td>1 (input)</td><td>${shapeIn(0)}</td><td class="u">–</td><td>${vec(F.A[0][ds],3)}</td></tr>`;
+ for(let p=0;p<L();p++){const h=sizes()[p+1];const z=[],a=[];for(let j=0;j<h;j++){z.push(K.z.has(p+':'+j)?fmt(F.Z[p][ds][j],3):'?');a.push(K.a.has(p+':'+j)?fmt(F.A[p+1][ds][j],3):'?');}
+  H+=`<tr class="${s.p===p&&s.t!=='end'?'cur':''}"><td>${p+2} (${p===L()-1?'output':'hidden'}, ${actName(p)})</td><td>${shapeOut(p)}</td><td class="${z.every(v=>v==='?')?'u':''}">[${z.join(', ')}]</td><td class="${a.every(v=>v==='?')?'u':''}">[${a.join(', ')}]</td></tr>`;}
+ return H;}
+function mm(A,B){return A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));}
+function collapseHTML(){const n=L();if(n<2)return null;for(let p=0;p<n-1;p++)if(S.net.act[p]!=='identity')return null;
+ let We=S.net.W[0],be=S.net.b[0].slice();for(let p=1;p<n;p++){We=mm(S.net.W[p],We);be=mm(S.net.W[p],be.map(v=>[v])).map((r,j)=>r[0]+S.net.b[p][j]);}
+ const col=S.conv==='col';let f;
+ if(n===2)f=col?`W_eq = W⁽²⁾W⁽¹⁾ · b_eq = W⁽²⁾b⁽¹⁾ + b⁽²⁾`:`W_eq = W⁽¹⁾W⁽²⁾ (= AB ในการบ้าน) · b_eq = b⁽¹⁾W⁽²⁾ + b⁽²⁾ (= aB + b)`;
+ else f=col?`W_eq = W${sup(n)}…W⁽¹⁾ · b_eq = ผลของ x = 0`:`W_eq = W⁽¹⁾…W${sup(n)} · b_eq = ผลของ x = 0`;
+ const Wd=col?We:T(We),bd=col?be.map(v=>[v]):[be];const ds=dispIdx(),x=S.F.A[0][ds];const zc=We.map((r,j)=>r.reduce((s,w,i)=>s+w*x[i],0)+be[j]);
+ return`<div class="ln" style="font-family:var(--mono)">${f}</div><div class="meq">${matBox('W_eq',Wd,Wd.length+'×'+Wd[0].length)}${matBox('b_eq',bd,bd.length+'×'+bd[0].length)}</div>
+ <div class="note">ตรวจกับตัวอย่างที่แสดง: z${sup(n+1)} จาก W_eq, b_eq = ${vec(zc)} เท่ากับค่าจาก forward pass ${vec(S.F.Z[n-1][ds])} จึงเป็นการแปลงเชิงเส้นชั้นเดียว ชั้นซ่อนไม่ได้เพิ่มความสามารถ${planeOK()?' และเส้นแบ่งในระนาบเป็นเส้นตรงเสมอ':''}</div>`;}
+
+/* ---------- plane ---------- */
+const cv=$('#cv');let ctx=cv.getContext('2d');
+function curLabels(){return S.labels;}
+function planePoints(){if(S.sc.points)return S.sc.points;const lb=S.labels;return S.X.map((r,i)=>[r[0],r[1],lb?lb[i]:null]);}
+function evalOut(x1,x2){let a=[x1,x2];const net=S.net;for(let p=0;p<net.W.length;p++){const W=net.W[p],b=net.b[p],z=new Array(W.length);for(let j=0;j<W.length;j++){let s=b[j];const row=W[j];for(let i=0;i<row.length;i++)s+=row[i]*a[i];z[j]=s;}a=actVec(net.act[p],z);}return a[0];}
+function baseView(){const bx=S.sc.box||[-1.5,1.5];return{cx:(bx[0]+bx[1])/2,cy:(bx[0]+bx[1])/2,span:bx[1]-bx[0]};}
+function cvSize(){const r=cv.getBoundingClientRect();return{w:Math.max(10,r.width),h:Math.max(10,r.height)};}
+function ppu(){const{w,h}=cvSize();return Math.min(w,h)/S.pv.span;}
+function toPx(x,y){const{w,h}=cvSize(),k=ppu();return[w/2+(x-S.pv.cx)*k,h/2-(y-S.pv.cy)*k];}
+function toW(px,py){const{w,h}=cvSize(),k=ppu();return[S.pv.cx+(px-w/2)/k,S.pv.cy-(py-h/2)/k];}
+function niceStep(r){const raw=r/6,m=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/m;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*m;}
+const C0=[205,220,255],CM=[255,255,255],C1=[255,210,160];
+function heat(v){v=Math.max(0,Math.min(1,v));const[a,b,t]=v<.5?[C0,CM,v*2]:[CM,C1,(v-.5)*2];return a.map((c,i)=>Math.round(c+(b[i]-c)*t));}
+function drawPlane(){if($('#figPlane').hidden||!planeOK())return;const dpr=window.devicePixelRatio||1,{w,h}=cvSize();cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const G=S.dragging?56:150,gx=G,gy=Math.max(8,Math.round(G*h/w));const [ax,ay]=toW(0,0),[bx,by]=toW(w,h);const V=[];
+ for(let iy=0;iy<=gy;iy++){const row=[];const y=ay+(by-ay)*iy/gy;for(let ix=0;ix<=gx;ix++){const x=ax+(bx-ax)*ix/gx;row.push(evalOut(x,y));}V.push(row);}
+ const off=document.createElement('canvas');off.width=gx+1;off.height=gy+1;const oc=off.getContext('2d'),img=oc.createImageData(gx+1,gy+1);
+ for(let iy=0;iy<=gy;iy++)for(let ix=0;ix<=gx;ix++){const c=heat(V[iy][ix]),o=(iy*(gx+1)+ix)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255;}
+ oc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,-w/gx/2,-h/gy/2,w+w/gx,h+h/gy);
+ // grid + axes
+ const st=niceStep(Math.max(bx-ax,ay-by));ctx.lineWidth=1;ctx.font='12px NNGreek, Sarabun, sans-serif';ctx.fillStyle='#5b6475';
+ for(let x=Math.ceil(ax/st)*st;x<=bx;x+=st){const[px]=toPx(x,0);ctx.strokeStyle=Math.abs(x)<st/1e3?'#7b8394':'#00000014';ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,h);ctx.stroke();if(px<w-60)ctx.fillText(fmt(x,2),px+3,h-5);}
+ for(let y=Math.ceil(by/st)*st;y<=ay;y+=st){const[,py]=toPx(0,y);ctx.strokeStyle=Math.abs(y)<st/1e3?'#7b8394':'#00000014';ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(w,py);ctx.stroke();if(py>26)ctx.fillText(fmt(y,2),4,py-3);}
+ ctx.fillStyle='#1f2430';ctx.font='600 14px NNGreek, Sarabun, sans-serif';ctx.fillText('x₁ →',w-46,h-20);ctx.fillText('x₂ ↑',8,18);
+ // hidden lines
+ if(S.hidLines&&L()>=2){const W=S.net.W[0],b=S.net.b[0];ctx.setLineDash([5,4]);ctx.lineWidth=1.3;W.forEach((row,j)=>{const seg=lineSeg(row[0],row[1],b[j],ax,bx,by,ay);if(!seg)return;ctx.strokeStyle='#6b5a99';ctx.beginPath();ctx.moveTo(...toPx(...seg[0]));ctx.lineTo(...toPx(...seg[1]));ctx.stroke();
+   const m=[(seg[0][0]+seg[1][0])/2,(seg[0][1]+seg[1][1])/2];const[mx,my]=toPx(...m);const nn=Math.hypot(row[0],row[1])||1;ctx.setLineDash([]);ctx.fillStyle='#6b5a99';ctx.font='12px NNGreek, Sarabun, sans-serif';
+   const t=(j/(W.length))*0.6-0.3;const q=[seg[0][0]+(seg[1][0]-seg[0][0])*(.5+t),seg[0][1]+(seg[1][1]-seg[0][1])*(.5+t)];const[qx,qy]=toPx(...q);ctx.fillText('h'+sub(j+1),qx+row[0]/nn*8+3,qy-row[1]/nn*8-3);ctx.setLineDash([5,4]);});ctx.setLineDash([]);}
+ // decision contour 0.5
+ ctx.strokeStyle='#1f2430';ctx.lineWidth=2.4;ctx.beginPath();const cw=w/gx,ch=h/gy;
+ const ip=(a,b)=>(.5-a)/(b-a);
+ for(let iy=0;iy<gy;iy++)for(let ix=0;ix<gx;ix++){const a=V[iy][ix],b=V[iy][ix+1],c=V[iy+1][ix+1],d=V[iy+1][ix];const P2=[];
+  if((a>=.5)!==(b>=.5))P2.push([ix+ip(a,b),iy]);if((b>=.5)!==(c>=.5))P2.push([ix+1,iy+ip(b,c)]);if((d>=.5)!==(c>=.5))P2.push([ix+ip(d,c),iy+1]);if((a>=.5)!==(d>=.5))P2.push([ix,iy+ip(a,d)]);
+  for(let k=0;k+1<P2.length;k+=2){ctx.moveTo(P2[k][0]*cw,P2[k][1]*ch);ctx.lineTo(P2[k+1][0]*cw,P2[k+1][1]*ch);}}
+ ctx.stroke();
+ // single neuron normal arrow
+ if(single()){const W=S.net.W[0][0],b=S.net.b[0][0],nn=W[0]*W[0]+W[1]*W[1];if(nn>0){const x0=[-b*W[0]/nn,-b*W[1]/nn];const[px,py]=toPx(...x0);const n=Math.sqrt(nn);const ux=W[0]/n,uy=-W[1]/n;if(px>-50&&px<w+50&&py>-50&&py<h+50){ctx.strokeStyle='#1f2430';ctx.fillStyle='#1f2430';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+ux*42,py+uy*42);ctx.stroke();ctx.beginPath();ctx.moveTo(px+ux*48,py+uy*48);ctx.lineTo(px+ux*38-uy*5,py+uy*38+ux*5);ctx.lineTo(px+ux*38+uy*5,py+uy*38-ux*5);ctx.fill();ctx.font='12px NNGreek, Sarabun, sans-serif';ctx.fillText('z > 0',px+ux*52,py+uy*52+4);}}}
+ // points
+ const pts=planePoints();let ok=0,tot=0;const big=pts.length<=12;
+ for(const[x,y,c]of pts){const[px,py]=toPx(x,y);if(px<-10||px>w+10||py<-10||py>h+10){if(c!=null){tot++;if((evalOut(x,y)>=.5?1:0)===c)ok++;}continue;}const v=evalOut(x,y);const R=big?7:3.2;ctx.lineWidth=big?2.2:1.3;
+  if(c===1){ctx.strokeStyle='#a2470d';ctx.beginPath();ctx.moveTo(px-R,py-R);ctx.lineTo(px+R,py+R);ctx.moveTo(px+R,py-R);ctx.lineTo(px-R,py+R);ctx.stroke();}
+  else{ctx.strokeStyle='#22408a';ctx.beginPath();ctx.arc(px,py,R,0,7);ctx.stroke();}
+  if(c!=null){tot++;const pr=v>=.5?1:0;if(pr===c)ok++;else{ctx.strokeStyle='#c53030';ctx.lineWidth=big?2:1.2;ctx.beginPath();ctx.arc(px,py,R+(big?5:3),0,7);ctx.stroke();}}
+  if(big){ctx.fillStyle='#1f2430';ctx.font='12px NNGreek, Sarabun, sans-serif';ctx.fillText('ŷ='+fmt(v,3),px+10,py-9);}}
+ for(const[x,y,c]of pts)if(c!=null&&false){}
+ // probe
+ const pr=S.probe||(S.sc.points?null:null);if(S.probe){const[px,py]=toPx(...S.probe);ctx.strokeStyle='#6d28d9';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,8,0,7);ctx.moveTo(px-13,py);ctx.lineTo(px+13,py);ctx.moveTo(px,py-13);ctx.lineTo(px,py+13);ctx.stroke();}
+ else if(!S.sc.points){const s=S.X[Math.min(S.sample,S.X.length-1)];if(s&&!S.batch){const[px,py]=toPx(s[0],s[1]);ctx.strokeStyle='#6d28d9';ctx.lineWidth=1.6;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(px,py,13,0,7);ctx.stroke();ctx.setLineDash([]);}}
+ $('#accText').textContent=tot?`ทำนายถูก ${ok} จาก ${tot} จุด (ŷ ≥ 0.5 = คลาส 1) · ○ คลาส 0 · ✕ คลาส 1 · วงแดง = ทำนายผิด`:'';}
+function lineSeg(a,b,c,x0,x1,y0,y1){const P=[];const add=(x,y)=>{if(x>=x0-1e-9&&x<=x1+1e-9&&y>=y0-1e-9&&y<=y1+1e-9)P.push([x,y]);};
+ if(Math.abs(b)>1e-12){add(x0,-(a*x0+c)/b);add(x1,-(a*x1+c)/b);}if(Math.abs(a)>1e-12){add(-(b*y0+c)/a,y0);add(-(b*y1+c)/a,y1);}
+ if(P.length<2)return null;let best=[P[0],P[1]],bd=0;for(const p of P)for(const q of P){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>bd){bd=d;best=[p,q];}}return best;}
+
+/* ---------- render ---------- */
+function setView(v){if(v==='plane'&&!planeOK())v='diag';S.view=v;$$('.vbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#figDiag').hidden=v!=='diag';$('#figMat').hidden=v!=='mat';$('#figPlane').hidden=v!=='plane';$('#planeOpts').hidden=v!=='plane';$('#miniCard').hidden=v!=='plane';render();if(v==='plane')setHint('ลาก = เลื่อนภาพ · Ctrl + ล้อเมาส์ = ซูม · คลิก = เลือกจุดเพื่อดูการคำนวณ');}
+const MZ_MAX=2; // instructor 29 Nov: 3× was too large
+function eqLines(e){const ch=[...e.children].map(c=>c.getBoundingClientRect()).sort((a,b)=>a.top-b.top);let n=0,bot=-1e9;for(const r of ch){if(r.top>=bot-1){n++;bot=r.bottom;}else bot=Math.max(bot,r.bottom);}return n;}
+function fitMat(){const fig=$('#figMat'),mz=$('#mz');if(!mz||fig.hidden)return;const cs=getComputedStyle(fig);const W=fig.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;
+ mz.classList.add('wrap');const eqs=[...mz.querySelectorAll('.meq')];let k=MZ_MAX;
+ for(;k>1;k=Math.round((k-0.1)*100)/100){mz.style.setProperty('--mz',k);if(mz.scrollWidth<=mz.clientWidth+1&&eqs.every(e=>e.scrollWidth<=e.clientWidth+1&&eqLines(e)<=2))break;}
+ if(k<=1)mz.style.setProperty('--mz',1);fig.dataset.w=fig.clientWidth;fig.dataset.mz=k;}
+function render(){const s=S.steps[S.k];const c=stepColor(s);const ic=$('#capIcon');ic.className='ic-'+c;ic.textContent=c==='y'?'▷':c==='g'?'✔':'●';$('#capText').innerHTML=capText(s);
+ $('#stepNo').textContent=`ขั้น ${S.k+1} / ${S.steps.length}`;
+ $('#firstBtn').disabled=$('#backBtn').disabled=$('#prevLBtn').disabled=S.k===0;$('#lastBtn').disabled=$('#fwdBtn').disabled=$('#nextLBtn').disabled=S.k===S.steps.length-1;
+ const nn=inputsUsed().length;$('#calcSub').textContent=S.probe?`จุดที่คลิก (${fmt(S.probe[0],2)}, ${fmt(S.probe[1],2)})`:(S.batch?`แทนค่าตัวอย่างที่ ${dispIdx()+1} จาก ${nn}`:`ตัวอย่างที่ ${sampleNo()}`);
+ $('#calc').innerHTML=calcHTML(s);$('#valTab').innerHTML=valTable();$('#valSub').textContent=$('#calcSub').textContent;
+ if(S.view==='diag')$('#figDiag').innerHTML=diagramSVG(false);
+ if(S.view==='mat'){$('#figMat').innerHTML=matHTML();fitMat();}
+ if(S.view==='plane'){drawPlane();$('#figMini').innerHTML=diagramSVG(true);}
+ const ch=collapseHTML();$('#collapse').hidden=!ch;if(ch)$('#collapseBody').innerHTML=ch;
+ $$('.vbtn[data-v=plane]').forEach(b=>{b.disabled=!planeOK();b.title=planeOK()?'':'ใช้ได้เมื่อมีตัวเข้า 2 ค่าและ output 1 ค่า';});
+ if(S.view!=='plane')setHint(S.view==='diag'?'คลิกเส้นเพื่อเลือกน้ำหนักหรือ bias แล้วปรับด้วยแถบในส่วนตั้งค่า':'แสดงสมการเมทริกซ์ของชั้นในขั้นปัจจุบัน');
+ renderSampleBar();}
+function setHint(t){const el=$('#hint');el.textContent=t;el.title=t;}
+function renderSampleBar(){const bar=$('#sampleBar');let H='';if(S.probe)H=`<span class="probeChip">จุดที่คลิก (${fmt(S.probe[0],2)}, ${fmt(S.probe[1],2)})<button id="clrProbe" title="กลับไปใช้ข้อมูลเข้า" aria-label="ล้างจุดที่คลิก">✕</button></span>`;
+ else if(S.X.length>1){H=`<span class="lbl">ตัวอย่าง</span>`+S.X.map((_,i)=>`<button class="chip" data-s="${i}" aria-pressed="${i===Math.min(S.sample,S.X.length-1)}">${i+1}</button>`).join('');}
+ bar.innerHTML=H;}
+
+/* ---------- editor ---------- */
+function renderEditor(){const col=S.conv==='col';let H='';
+ for(let p=0;p<L();p++){const W=S.net.W[p],h=W.length,d=W[0].length;const isOut=p===L()-1;
+  const opts=['sigmoid','relu','identity'].concat(isOut&&h>1?['softmax']:[]);
+  H+=`<div class="wg"><div class="lt">W${sup(p+1)} (${shapeW(p)}) และ b${sup(p+1)} · ชั้น ${p+2} ใช้ <select data-act="${p}" aria-label="activation ของชั้น ${p+2}">${opts.map(o=>`<option value="${o}" ${S.net.act[p]===o?'selected':''}>${o==='sigmoid'?'σ (sigmoid)':o==='relu'?'ReLU':o}</option>`).join('')}</select></div><table>`;
+  const cell=(j,i)=>{const v=i<0?S.net.b[p][j]:W[j][i];const nm=i<0?bSym(p,j):wSym(p,j,i);return`<td class="${i<0?'bcol':''}"><input type="number" step="0.1" value="${v}" data-p="${p}" data-j="${j}" data-i="${i}" aria-label="${nm}" title="${nm}"></td>`;};
+  if(col){H+=`<tr><th></th>${[...Array(d).keys()].map(i=>`<th>${xSym(p,i)}</th>`).join('')}<th>b</th></tr>`;for(let j=0;j<h;j++)H+=`<tr><th>${p===L()-1?'ŷ'+sub(j+1):'neuron '+(j+1)}</th>${[...Array(d).keys()].map(i=>cell(j,i)).join('')}${cell(j,-1)}</tr>`;}
+  else{H+=`<tr><th></th>${[...Array(h).keys()].map(j=>`<th>${p===L()-1?'ŷ'+sub(j+1):'n'+(j+1)}</th>`).join('')}</tr>`;for(let i=0;i<d;i++)H+=`<tr><th>${xSym(p,i)}</th>${[...Array(h).keys()].map(j=>cell(j,i)).join('')}</tr>`;H+=`<tr><th>b</th>${[...Array(h).keys()].map(j=>cell(j,-1)).join('')}</tr>`;}
+  H+='</table></div>';}
+ $('#wEditor').innerHTML=H;markSel();}
+function markSel(){$$('#wEditor input').forEach(el=>el.classList.toggle('sel',!!S.sel&&+el.dataset.p===S.sel.p&&+el.dataset.j===S.sel.j&&+el.dataset.i===S.sel.i));
+ const box=$('#selBox');if(!S.sel){box.hidden=true;return;}box.hidden=false;const{p,j,i}=S.sel;const v=i<0?S.net.b[p][j]:S.net.W[p][j][i];
+ $('#selName').textContent=(i<0?bSym(p,j):wSym(p,j,i))+' =';const rg=$('#selRange');const lim=Math.max(30,Math.ceil(Math.abs(v)));rg.min=-lim;rg.max=lim;rg.value=v;$('#selVal').textContent=fmt(v);}
+function setParam(p,j,i,v){if(!isFinite(v))return;if(i<0)S.net.b[p][j]=v;else S.net.W[p][j][i]=v;rerun();const el=$(`#wEditor input[data-p="${p}"][data-j="${j}"][data-i="${i}"]`);if(el&&document.activeElement!==el)el.value=v;markSel();}
+
+/* ---------- data box ---------- */
+function dataText(){const lb=S.labels,pl=S.sc.g==='B'||lb;return S.X.map((r,i)=>r.join(', ')+(lb&&lb[i]!=null?', '+lb[i]:'')).join('\n');}
+function parseData(txt){const d=sizes()[0],rows=[],labs=[];const lines=txt.split('\n');let any=false;
+ for(let k=0;k<lines.length;k++){const t=lines[k].replace(/#.*/,'').trim();if(!t)continue;const parts=t.split(/[\s,;]+/).filter(Boolean);const nums=[];
+  for(const q of parts){const v=Number(q.replace('−','-'));if(!isFinite(v))return{err:`บรรทัด ${k+1}: "${q}" ไม่ใช่ตัวเลข`};nums.push(v);}
+  if(nums.length!==d&&nums.length!==d+1)return{err:`บรรทัด ${k+1}: ต้องมีตัวเลข ${d} ค่า (หรือ ${d+1} ค่า ถ้าใส่คลาส y ต่อท้าย) แต่พบ ${nums.length} ค่า`};
+  if(nums.length===d+1&&nums[d]!==0&&nums[d]!==1)return{err:`บรรทัด ${k+1}: คลาส y ต้องเป็น 0 หรือ 1`};
+  rows.push(nums.slice(0,d));labs.push(nums.length===d+1?nums[d]:null);}
+ if(!rows.length)return{err:'ต้องมีอย่างน้อย 1 ตัวอย่าง'};if(rows.length>12)return{err:`ใส่ได้ไม่เกิน 12 ตัวอย่าง (พบ ${rows.length})`};
+ return{rows,labs:labs.some(v=>v!=null)?labs:null};}
+
+/* ---------- control ---------- */
+function rerun(keep=true){const cur=S.steps[S.k];S.F=forward(S.net,inputsUsed());const old=S.steps;S.steps=buildSteps();
+ if(!keep||!cur)S.k=0;else{let i=S.steps.findIndex(s=>s.t===cur.t&&s.p===cur.p&&s.j===cur.j);if(i<0)i=S.steps.findIndex(s=>s.p>=cur.p&&s.t!=='start');if(i<0||cur.t==='end')i=cur.t==='start'?0:S.steps.length-1;S.k=Math.max(0,Math.min(i,S.steps.length-1));}
+ render();}
+function loadScn(id,keepK=false){const sc=byId(id)||SCN[0];stop();S.sc=sc;S.net={W:clone(sc.W),b:clone(sc.b),act:clone(sc.act)};S.X=clone(sc.X);S.labels=sc.labels?sc.labels.slice():null;
+ S.gran=sc.gran||'layer';S.batch=!!sc.batch;S.sample=0;S.probe=null;S.sel=null;S.pv=baseView();
+ $('#scn').value=sc.id;$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.g===sc.g));
+ $$('input[name=gran]').forEach(r=>r.checked=r.value===S.gran);$('#batchSw').checked=S.batch;
+ $('#dataBox').value=dataText();$('#dataErr').textContent='';
+ $('#dataNote').textContent=`หนึ่งบรรทัดต่อหนึ่งตัวอย่าง ตัวเลข ${sizes()[0]} ค่า คั่นด้วยจุลภาคหรือเว้นวรรค${sizes()[0]===2?' (ใส่คลาส y = 0 หรือ 1 เป็นค่าที่ 3 ได้ ใช้แสดงในระนาบ)':''} · # ตามด้วยหมายเหตุ · ไม่เกิน 12 ตัวอย่าง`+(sc.points?' · จุดข้อมูลดอกไม้ในระนาบเป็นชุดคงที่ ช่องนี้ใช้สำหรับการคำนวณทีละขั้น':'');
+ try{history.replaceState(null,'','#'+sc.id);}catch(e){}
+ renderEditor();S.steps=[];S.k=0;S.F=forward(S.net,inputsUsed());S.steps=buildSteps();S.k=0;setView(sc.view);}
+function go(k){S.k=Math.max(0,Math.min(k,S.steps.length-1));render();}
+function layerJump(dir){const p=S.steps[S.k].p;if(dir>0){let i=S.steps.findIndex((s,i)=>i>S.k&&s.p>p);go(i<0?S.steps.length-1:i);}else{let tgt=S.steps.findIndex(s=>s.p===p&&s.t!=='start');if(tgt>=S.k||tgt<0){const pp=p-1;tgt=pp<0?0:S.steps.findIndex(s=>s.p===pp&&s.t!=='start');}go(tgt<0?0:tgt);}}
+function play(){if(S.playing){stop();return;}if(S.k>=S.steps.length-1)S.k=0;S.playing=true;$('#playPath').setAttribute('d','M6 5h4v14H6zM14 5h4v14h-4z');tick();}
+function tick(){if(!S.playing)return;render();S.timer=setTimeout(()=>{if(S.k>=S.steps.length-1){stop();return;}S.k++;tick();},1000/S.speed);}
+function stop(){S.playing=false;clearTimeout(S.timer);$('#playPath').setAttribute('d','M7 5v14l12-7z');}
+
+/* ---------- wiring ---------- */
+function initMenu(){const sel=$('#scn');for(const g of['A','B']){const og=document.createElement('optgroup');og.label=g==='A'?'A · Forward pass ทีละขั้น':'B · Activation และเส้นแบ่ง';SCN.filter(s=>s.g===g).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.title;og.appendChild(o);});sel.appendChild(og);}}
+initMenu();
+$('#scn').onchange=e=>loadScn(e.target.value);
+$$('.tab').forEach(t=>t.onclick=()=>{const g=t.dataset.g;if(S.sc.g!==g)loadScn(SCN.find(s=>s.g===g).id);});
+$('#preSw').onchange=e=>{S.pre=e.target.checked;rerun();};
+$$('input[name=conv]').forEach(r=>r.onchange=()=>{S.conv=r.value;renderEditor();rerun();});
+$$('input[name=gran]').forEach(r=>r.onchange=()=>{S.gran=r.value;rerun();});
+$('#batchSw').onchange=e=>{S.batch=e.target.checked;rerun();};
+function setMerge(v){S.merge=v;$('#mergeSw').checked=v;rerun();}
+$('#mergeSw').onchange=e=>setMerge(e.target.checked);
+$('#figMat').addEventListener('change',e=>{if(e.target.matches('[data-merge]'))setMerge(e.target.checked);});
+$$('.vbtn').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+$('#firstBtn').onclick=()=>{stop();go(0);};$('#lastBtn').onclick=()=>{stop();go(S.steps.length-1);};
+$('#backBtn').onclick=()=>{stop();go(S.k-1);};$('#fwdBtn').onclick=()=>{stop();go(S.k+1);};
+$('#prevLBtn').onclick=()=>{stop();layerJump(-1);};$('#nextLBtn').onclick=()=>{stop();layerJump(1);};
+$('#playBtn').onclick=play;$('#speed').onchange=e=>S.speed=+e.target.value;
+function setFs(d){const cur=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||16;const v=Math.max(13,Math.min(22,cur+d));document.documentElement.style.setProperty('--fs',v+'px');setTimeout(render,0);}
+$('#fsUp').onclick=()=>setFs(1);$('#fsDown').onclick=()=>setFs(-1);
+$('#helpBtn').onclick=()=>{$('#help').hidden=false;$('#helpClose').focus();};$('#helpClose').onclick=()=>$('#help').hidden=true;$('#help').onclick=e=>{if(e.target.id==='help')$('#help').hidden=true;};
+$('#sampleBar').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.sample=+b.dataset.s;rerun();return;}if(e.target.closest('#clrProbe')){S.probe=null;rerun();}};
+$('#dataBox').oninput=()=>{const r=parseData($('#dataBox').value);if(r.err){$('#dataErr').textContent=r.err+' · ใช้ข้อมูลเดิมไปก่อน';return;}$('#dataErr').textContent='';S.X=r.rows;S.labels=r.labs;S.sample=Math.min(S.sample,S.X.length-1);rerun();};
+$('#dataReset').onclick=()=>{S.X=clone(S.sc.X);S.labels=S.sc.labels?S.sc.labels.slice():null;S.sample=0;S.probe=null;$('#dataBox').value=dataText();$('#dataErr').textContent='';rerun();};
+$('#scnReset').onclick=()=>loadScn(S.sc.id);
+$('#hidLines').onchange=e=>{S.hidLines=e.target.checked;render();};
+$('#wEditor').addEventListener('input',e=>{const el=e.target;if(el.matches('input[type=number]')){const v=parseFloat(el.value);if(isFinite(v)){S.sel={p:+el.dataset.p,j:+el.dataset.j,i:+el.dataset.i};setParam(S.sel.p,S.sel.j,S.sel.i,v);}}});
+$('#wEditor').addEventListener('focusin',e=>{const el=e.target;if(el.matches('input[type=number]')){S.sel={p:+el.dataset.p,j:+el.dataset.j,i:+el.dataset.i};markSel();render();}});
+$('#wEditor').addEventListener('change',e=>{const el=e.target;if(el.matches('select[data-act]')){S.net.act[+el.dataset.act]=el.value;renderEditor();rerun();}});
+$('#selRange').oninput=e=>{if(S.sel)setParam(S.sel.p,S.sel.j,S.sel.i,Math.round(parseFloat(e.target.value)*10)/10);};
+function edgeClick(e){const h=e.target.closest('.hit');if(!h)return;S.sel={p:+h.dataset.p,j:+h.dataset.j,i:+h.dataset.i};markSel();render();const el=$(`#wEditor input[data-p="${S.sel.p}"][data-j="${S.sel.j}"][data-i="${S.sel.i}"]`);if(el)el.scrollIntoView({block:'nearest'});}
+$('#figDiag').addEventListener('click',edgeClick);$('#figMini').addEventListener('click',edgeClick);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;if(!$('#help').hidden){if(e.key==='Escape')$('#help').hidden=true;return;}
+ const k=e.key;if(k==='ArrowRight'){stop();go(S.k+1);}else if(k==='ArrowLeft'){stop();go(S.k-1);}else if(k===' '){play();}else if(k==='Home'){stop();go(0);}else if(k==='End'){stop();go(S.steps.length-1);}
+ else if(k==='PageDown'){stop();layerJump(1);}else if(k==='PageUp'){stop();layerJump(-1);}else if(k==='+'||k==='='){setFs(1);}else if(k==='-'){setFs(-1);}else if(k==='?'){$('#help').hidden=false;}else return;e.preventDefault();});
+
+/* plane gestures */
+const ptrs=new Map();let pStart=null,moved=false,pinch=null,redrawT=0;
+function zoomAt(f,px,py){const[wx,wy]=toW(px,py);S.pv.span/=f;S.pv.span=Math.max(0.05,Math.min(200,S.pv.span));const[nx,ny]=toW(px,py);S.pv.cx+=wx-nx;S.pv.cy+=wy-ny;drawPlane();}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);if(ptrs.size===1){pStart=[e.offsetX,e.offsetY];moved=false;}else if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])};moved=true;}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){const[x,y]=toW(e.offsetX,e.offsetY);if(planeOK()){const v=evalOut(x,y);setHint(`ชี้ที่ x = (${fmt(x,2)}, ${fmt(y,2)}) · ŷ = ${fmt(v,3)} · คลิกเพื่อดูการคำนวณของจุดนี้ทีละขั้น`);}return;}
+ const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch.d>0){S.dragging=true;zoomAt(d/pinch.d,(a[0]+b[0])/2,(a[1]+b[1])/2);}pinch.d=d;return;}
+ if(!moved&&Math.hypot(e.offsetX-pStart[0],e.offsetY-pStart[1])<4)return;moved=true;S.dragging=true;cv.classList.add('drag');const k=ppu();S.pv.cx-=(e.offsetX-prev[0])/k;S.pv.cy+=(e.offsetY-prev[1])/k;drawPlane();});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0){cv.classList.remove('drag');if(!moved){const[x,y]=toW(e.offsetX,e.offsetY);S.probe=[r2(x),r2(y)];rerun();}if(S.dragging){S.dragging=false;clearTimeout(redrawT);redrawT=setTimeout(drawPlane,60);}}}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{moved=true;endPtr(e);});
+cv.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.0022),e.offsetX,e.offsetY);}else setHint('กด Ctrl (หรือ ⌘) ค้างไว้ขณะเลื่อนล้อเมาส์เพื่อซูม ลากเพื่อเลื่อนภาพ');},{passive:false});
+cv.addEventListener('pointerleave',()=>{if(!ptrs.size)setHint('ลาก = เลื่อนภาพ · Ctrl + ล้อเมาส์ = ซูม · คลิก = เลือกจุดเพื่อดูการคำนวณ');});
+$('#zIn').onclick=()=>{const{w,h}=cvSize();zoomAt(1.4,w/2,h/2);};$('#zOut').onclick=()=>{const{w,h}=cvSize();zoomAt(1/1.4,w/2,h/2);};$('#zHome').onclick=()=>{S.pv=baseView();drawPlane();};
+new ResizeObserver(()=>{if(S.view==='plane')drawPlane();}).observe($('#figPlane'));
+new ResizeObserver(()=>{const f=$('#figMat');if(S.view==='mat'&&+f.dataset.w!==f.clientWidth)fitMat();}).observe($('#figMat'));
+
+/* split */
+(function(){const sp=$('#split'),root=document.documentElement,DEF=55.5;let cur=DEF;
+ function clamp(v){const W=$('main').getBoundingClientRect().width-16;let lo=Math.max(25,320/W*100),hi=Math.min(75,100-300/W*100);if(lo>hi)lo=hi=DEF;return Math.max(lo,Math.min(hi,v));}
+ function set(v,save=true){cur=clamp(v);root.style.setProperty('--split',cur+'%');sp.setAttribute('aria-valuenow',cur.toFixed(1));if(save)try{localStorage.setItem('nnv-split',cur);}catch(e){}}
+ try{const s=parseFloat(localStorage.getItem('nnv-split'));if(isFinite(s))cur=s;}catch(e){}
+ let drag=false;sp.addEventListener('pointerdown',e=>{drag=true;sp.setPointerCapture(e.pointerId);S.dragging=true;});
+ sp.addEventListener('pointermove',e=>{if(!drag)return;const r=$('main').getBoundingClientRect();set((e.clientX-r.left-8)/(r.width-16)*100);});
+ const up=()=>{if(!drag)return;drag=false;S.dragging=false;setTimeout(render,120);};sp.addEventListener('pointerup',up);sp.addEventListener('pointercancel',up);
+ sp.addEventListener('dblclick',()=>{set(DEF);render();});
+ sp.addEventListener('keydown',e=>{const m={ArrowLeft:-2,ArrowRight:2};if(e.key in m){set(cur+m[e.key]);}else if(e.key==='Home'){set(0);}else if(e.key==='End'){set(100);}else return;e.preventDefault();e.stopPropagation();render();});
+ window.addEventListener('resize',()=>set(cur,false));requestAnimationFrame(()=>set(cur,false));})();
+
+$('#legend').innerHTML='<b>สัญลักษณ์:</b> <span class="ic-y" style="padding:0 .3rem;border-radius:4px">▷</span> ได้ net input z แล้ว ยังไม่ผ่าน activation · <span class="ic-g" style="padding:0 .3rem;border-radius:4px">✔</span> ได้ a = f(z) · เส้นทึบสีน้ำเงิน = น้ำหนักบวก · เส้นประสีส้ม = น้ำหนักลบ · ความหนาตาม |w| · สี่เหลี่ยม 1 = ตัวเข้าของ bias · ระนาบ: สีฟ้า ŷ ใกล้ 0, สีส้ม ŷ ใกล้ 1, เส้นทึบสีเข้ม ŷ = 0.5, เส้นประสีม่วง z = 0 ของ neuron ชั้นซ่อน · ○ คลาส 0 · ✕ คลาส 1 · วงแดง = ทำนายผิด · เนื้อหาตามสไลด์ "Introduction to Neural Nets" (Intel) สัปดาห์ 2';
+
+window.addEventListener('hashchange',()=>{const id=(location.hash||'').slice(1);if(byId(id)&&(!S.sc||id!==S.sc.id))loadScn(id);});
+window.NNV={S,forward,load:loadScn,go,setView,scenarios:()=>SCN.map(s=>s.id),evalOut,rerun};
+loadScn(((location.hash||'').slice(1))||'a-neuron');
+</script>
+</body>
+</html>
