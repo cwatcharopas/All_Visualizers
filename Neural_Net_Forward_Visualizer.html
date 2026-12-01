@@ -74,6 +74,7 @@ main{display:grid;grid-template-columns:minmax(0,var(--split)) 16px minmax(0,1fr
 #calc .ln.y{background:var(--yel);border-radius:4px;padding:.1rem .3rem}
 #calc .ln.g{background:var(--grn);border-radius:4px;padding:.1rem .3rem}
 .note{font-family:var(--sans);color:var(--mut);font-size:.88rem;white-space:normal}
+.pgi{vertical-align:middle}.pgl{display:inline-flex;align-items:center;gap:6px;margin:6px 16px 2px 0;color:var(--ink,#222)}
 table.vt{border-collapse:collapse;font-size:.86rem;width:100%}
 .vt th,.vt td{border-bottom:1px solid var(--line);padding:.22rem .35rem;text-align:left;vertical-align:top}
 .vt td{font-family:var(--mono)}
@@ -330,6 +331,15 @@ function hexW(){const s=50,r0=0.55,W=[],b=[];for(let k=0;k<6;k++){const f=(-15+6
 const TT=[[0,0],[0,1],[1,0],[1,1]];
 const lab=(f)=>TT.map(([a,b])=>[a,b,f(a,b)]);
 const HEX=hexW();
+/* ---------- penguin icons (drawn for this tool) ---------- */
+function pengSVG(k,cx,cy,R,op=1,ring=false){const sc=R/50;const D='#22272e';let h='';
+ h+=`<circle r="50" fill="#dbe7ef"${ring?' stroke="#e0a800" stroke-width="9"':''}/><ellipse cx="0" cy="36" rx="28" ry="12" fill="${D}"/><ellipse cx="0" cy="39" rx="18" ry="9" fill="#fff"/>`;
+ if(k===0)h+=`<circle cy="-4" r="30" fill="${D}"/><circle cx="-11" cy="-8" r="6.5" fill="#fff"/><circle cx="11" cy="-8" r="6.5" fill="#fff"/><circle cx="-11" cy="-8" r="2.8" fill="${D}"/><circle cx="11" cy="-8" r="2.8" fill="${D}"/><path d="M-7 5 L7 5 L0 18 Z" fill="#3a2a2a"/><path d="M-7 5 L7 5 L4.6 9 L-4.6 9 Z" fill="#a03c3c"/>`;
+ else if(k===1)h+=`<circle cy="-4" r="30" fill="#fff" stroke="${D}" stroke-width="1.5"/><path d="M-30 -4 A30 30 0 0 1 30 -4 Q0 -16 -30 -4 Z" fill="${D}"/><circle cx="-11" cy="-1" r="2.8" fill="${D}"/><circle cx="11" cy="-1" r="2.8" fill="${D}"/><path d="M-6 4 L6 4 L0 15 Z" fill="${D}"/><path d="M-22 12 Q0 31 22 12" fill="none" stroke="${D}" stroke-width="3.6" stroke-linecap="round"/>`;
+ else h+=`<circle cy="-4" r="30" fill="${D}"/><path d="M-19 -12 Q0 -34 19 -12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="-12" cy="-4" r="3" fill="#fff"/><circle cx="12" cy="-4" r="3" fill="#fff"/><path d="M-8 5 L8 5 L0 20 Z" fill="#ef6a2e"/>`;
+ return`<g transform="translate(${cx},${cy}) scale(${sc})" opacity="${op}">${h}</g>`;}
+function pengI(k,px=20){return`<svg class="pgi" width="${px}" height="${px}" viewBox="-52 -52 104 104" aria-hidden="true">${pengSVG(k,0,0,50)}</svg>`;}
+const PENG_LEGEND=()=>`<span class="pgl">${pengI(0,34)} <b>Adelie</b> หัวดำล้วน วงตาขาว ปากสั้น</span><span class="pgl">${pengI(1,34)} <b>Chinstrap</b> หน้าขาว แถบดำใต้คาง</span><span class="pgl">${pengI(2,34)} <b>Gentoo</b> แถบขาวเหนือตา ปากส้ม ครีบยาว</span>`;
 const SCN=[
  {id:'a-neuron',g:'A',title:'neuron เดียว (สไลด์หน้า 18–22)',view:'diag',gran:'neuron',
   note:'ตัวอย่างจากสไลด์: x = (0.9, 0.2, 0.3), w = (2, 3, −1), b = 0.5, activation σ ได้ z = 2.6 และ σ(z) ≈ 0.93 ลองเปลี่ยน activation เป็น ReLU หรือแก้น้ำหนักดู',
@@ -375,6 +385,13 @@ const SCN=[
   note:'ข้อมูลจริงของบ้านที่ขายใน King County (ซีแอตเทิล สหรัฐอเมริกา) ช่วง พ.ค. 2014 – พ.ค. 2015 ใช้ 3 ตัวแปร: พื้นที่ใช้สอย (แปลงจากตารางฟุตเป็น m²), จำนวนห้องนอน และอายุบ้าน ณ วันขาย (ปีที่ขาย − ปีที่สร้าง) ราคาเป็นพันดอลลาร์ ตัดบ้านราคาเกิน 1.5 ล้านดอลลาร์ออก เหลือ 21,073 หลัง ชั้นซ่อน 3 neuron (σ) และ output แบบ identity เพราะเป็นการทำนายตัวเลข (regression) ไม่ใช่ความน่าจะเป็น น้ำหนักฝึกไว้ล่วงหน้าแล้วปัดเศษ บนข้อมูลทดสอบ 4,215 หลัง ทายคลาดเคลื่อนเฉลี่ย 129 พันดอลลาร์ (ถ้าทายราคาเฉลี่ยทุกหลังจะคลาดเคลื่อน 191 พันดอลลาร์) ข้อสังเกตเรื่องอายุ: ในข้อมูลนี้ราคาไม่ได้ลดลงตามอายุเสมอ บ้านใหม่ราคาสูง บ้านอายุราว 25–50 ปีถูกที่สุด และบ้านเก่ามาก (เกิน 75 ปี) กลับแพงขึ้น เพราะมักอยู่ในย่านเก่ากลางเมือง โมเดลจึงใช้อายุแทนทำเลไปด้วย ตัวอย่างที่ 5 เป็นบ้านเก่าที่ไม่ได้อยู่ทำเลแพง โมเดลจึงทายสูงไปมาก',
   W:[[[0.08, -0.34, -1.58], [-0.91, -0.13, -0.64], [1.14, -0.49, 0.25]],[[348.0, -645.8, 346.1]]],b:[[-2.42, 0.96, -0.34],[752.2]],act:['sigmoid','identity'],
   X:[[137,3,1],[142,3,28],[107,4,44],[193,4,89],[152,3,106]],labels:[459,379,334,592.5,295]},
+ {id:'r-penguin',g:'A',og:'R',title:'ข้อมูลจริง: แยกสายพันธุ์เพนกวิน 3 คลาส (Palmer Penguins · softmax)',view:'diag',gran:'layer',task:'multi',
+  names:['ความยาวจะงอยปาก (mm)','ความลึกจะงอยปาก (mm)','ความยาวครีบ (mm)'],short:['ปากยาว','ปากลึก','ครีบ'],scale:{mu:[44.0,17.2,201.3],sd:[5.4,2.0,14.0]},
+  outName:'สายพันธุ์',classNames:['Adelie','Chinstrap','Gentoo'],classShort:['Adelie','Chinstrap','Gentoo'],icons:true,scaleWhy:'(ไม่อย่างนั้นความยาวครีบที่เป็นหลักร้อยจะมีผลมากกว่าความลึกปากที่เป็นหลักสิบ เพียงเพราะขนาดตัวเลขต่างกัน)',
+  note:'ข้อมูลจริงชุด Palmer Penguins: เพนกวิน 342 ตัวที่วัดครบ จากหมู่เกาะ Palmer ทวีปแอนตาร์กติกา (เก็บโดย Dr. Kristen Gorman ปี 2007–2009) มี 3 สายพันธุ์ (Adelie 151, Gentoo 123, Chinstrap 68) ใช้ 3 ตัวแปร: ความยาวและความลึกของจะงอยปาก และความยาวครีบ<br>'+PENG_LEGEND()+'<br>output มี 3 neuron (หนึ่ง neuron ต่อหนึ่งสายพันธุ์) ใช้ softmax แปลง z ทั้งสามเป็นความน่าจะเป็นที่รวมกันได้ 1 แล้วเลือกสายพันธุ์ที่ค่าสูงสุด · น้ำหนักได้จากการฝึกโครงข่าย 3-4-3 ด้วย gradient descent บนข้อมูล 80% แล้วปัดทศนิยม 2 ตำแหน่ง ทดสอบกับอีก 20% ที่โครงข่ายไม่เคยเห็น (69 ตัว) ทายถูก 66 ตัว = 95.7% (ถ้าทาย Adelie ทุกตัวจะถูกเพียง 49.3%) · ตัวอย่างที่ 4 เป็น Chinstrap ปากสั้นที่ทายถูก ตัวอย่างที่ 5 เป็น Adelie ปากยาวกว่าปกติ โครงข่ายลังเลระหว่าง Adelie กับ Chinstrap และทายผิด · ไม่ใช้ตัวแปร "เกาะ" เพราะ Gentoo อยู่แค่เกาะ Biscoe และ Chinstrap อยู่แค่เกาะ Dream โครงข่ายจะจำเกาะแทนการดูลักษณะของนก',
+  W:[[[2.86,0.83,-3.95],[-7.06,4.16,0.61],[0.8,-2.7,1.62],[0.43,-2.51,2.01]],[[-2.35,9.1,-2.0,-1.76],[5.43,-5.93,-1.31,-1.97],[-2.3,-1.54,5.16,4.18]]],
+  b:[[-0.3,-2.67,-1.79,-1.74],[0.28,0.52,-1.83]],act:['sigmoid','softmax'],
+  X:[[39.1,18.7,181],[52.0,19.0,197],[47.5,14.2,209],[42.4,17.3,181],[42.9,17.6,196]],labels:[0,1,2,1,0]},
 ];
 SCN.forEach(s=>{if(s.from){const f=SCN.find(t=>t.id===s.from);for(const k of['W','b','act','X','labels'])if(!(k in s)&&k in f)s[k]=clone(f[k]);}});
 const byId=id=>SCN.find(s=>s.id===id);
@@ -391,9 +408,12 @@ function inputsUsed(){const b=baseInputs();return (S.batch?b:[b[Math.min(S.sampl
 function rawShown(){const b=baseInputs();return b[S.batch?dispIdx():Math.min(S.sample,b.length-1)];}
 function labShown(){if(S.probe||!S.labels)return null;const v=S.labels[S.batch?dispIdx():Math.min(S.sample,S.X.length-1)];return v==null?null:v;}
 const outU=()=>S.sc.outUnit?' '+S.sc.outUnit:'';
-function predText(y){const sc=S.sc;if(sc.task==='reg')return`ทำนาย${sc.outName||''} ${fmt(y,1)}${outU()}`;
+const argmax=v=>v.indexOf(Math.max(...v));
+function predText(yv){const sc=S.sc,y=yv[0];if(sc.task==='multi'){const k=argmax(yv);return`ค่ามากที่สุดคือ P(${sc.classNames[k]}) = ${fmt(yv[k],3)} → ทำนายว่า ${sc.icons?pengI(k,22)+' ':''}"${sc.classNames[k]}"`;}
+ if(sc.task==='reg')return`ทำนาย${sc.outName||''} ${fmt(y,1)}${outU()}`;
  if(sc.task==='bin')return`${sc.outName} = ${fmt(y,3)} ${y>=0.5?'≥':'<'} 0.5 → ทำนายว่า "${sc.classNames[y>=0.5?1:0]}"`;return'';}
-function truthText(y){const sc=S.sc,t=labShown();if(t==null)return'';
+function truthText(yv){const sc=S.sc,t=labShown(),y=yv[0];if(t==null)return'';
+ if(sc.task==='multi'){const ok=argmax(yv)===t;return`ค่าจริง: ${sc.icons?pengI(t,22)+' ':''}${sc.classNames[t]} · ${ok?'<span class="ok">ทายถูก</span>':'<b style="color:var(--red)">ทายผิด</b>'}`;}
  if(sc.task==='reg'){const e=y-t;return`ราคาจริง ${fmt(t,1)}${outU()} · คลาดเคลื่อน ${e>=0?'+':'−'}${fmt(Math.abs(e),1)}${outU()}`;}
  if(sc.task==='bin'){const ok=(y>=0.5?1:0)===t;return`ค่าจริง: ${sc.classNames[t]} · ${ok?'<span class="ok">ทายถูก</span>':'<b style="color:var(--red)">ทายผิด</b>'}`;}return'';}
 function dispIdx(){return S.batch?Math.min(S.sample,baseInputs().length-1):0;}
@@ -438,12 +458,12 @@ function capText(s){const ds=dispIdx(),F=S.F,n=L();const sn=sampleNo();const who
  if(s.t==='start'&&S.sc.scale){const r=rawShown();return`ข้อมูลดิบ${S.batch?` ตัวอย่างที่ ${ds+1}`:` ของตัวอย่างที่ ${sn}`}: ${S.sc.short.map((nm,i)=>nm+' '+fmt(r[i])).join(', ')} · ค่ามีหน่วยต่างกันมาก ขั้นถัดไปจึงปรับสเกลก่อนส่งเข้าโครงข่าย`;}
  if(s.t==='scale'){if(s.j>=0)return'ปรับสเกล '+scaleLine(s.j,ds);return`ปรับสเกลทุกตัวแปรด้วย x = (ค่าดิบ − μ) / σ ได้ a${sup(1)} = x = ${vec(F.A[0][ds],3)} พร้อมส่งเข้าโครงข่าย`;}
  if(s.t==='start')return S.batch&&!S.probe?`เริ่ม: a${sup(1)} = x ซ้อน ${inputsUsed().length} ตัวอย่างเป็นเมทริกซ์ ${shapeIn(0)}`:`เริ่ม: a${sup(1)} = x ของ${who} = ${vec(F.A[0][ds])}`;
- if(s.t==='end'&&S.sc.task){const y=F.A[n][ds][0];const tt=truthText(y);return`ได้ ŷ = ${S.sc.task==='reg'?fmt(y,1):fmt(y,3)}: ${predText(y)}`+(tt?' · '+tt:'');}
+ if(s.t==='end'&&S.sc.task){const yv=F.A[n][ds],y=yv[0];const tt=truthText(yv);return`ได้ ŷ = ${S.sc.task==='multi'?vec(yv,3):S.sc.task==='reg'?fmt(y,1):fmt(y,3)}: ${predText(yv)}`+(tt?' · '+tt:'');}
  if(s.t==='end'){const y=F.A[n][ds];let t=`ได้ ŷ = a${sup(n+1)} = ${vec(y)}`+(S.batch&&!S.probe?` (ตัวอย่างที่ ${ds+1})`:'');if(y.length===1&&S.net.act[n-1]==='sigmoid')t+=` → ŷ ${y[0]>=0.5?'≥':'<'} 0.5 จึงทำนายคลาส ${y[0]>=0.5?1:0}`;else if(y.length>1)t+=` → ค่ามากที่สุดคือ ŷ${sub(y.indexOf(Math.max(...y))+1)}`;return t;}
  const p=s.p,h=S.net.W[p].length;
  if(s.t==='z'){if(s.j>=0)return`คำนวณ net input ${zSym(p,s.j)} = ผลรวมถ่วงน้ำหนัก + bias = ${fmt(F.Z[p][ds][s.j])} … ยังไม่ผ่าน activation จึงยังไม่ได้ ${aSym(p,s.j)}`;
   return`คำนวณ net input ทั้งชั้น ${eqLayer(p)} ได้ ${shapeOut(p)} … ยังไม่ผ่าน activation จึงยังไม่ได้ a${sup(p+2)}`;}
- if(S.net.act[p]==='softmax')return`ได้ a${sup(p+2)} = softmax(z${sup(p+2)}) = ${vec(F.A[p+1][ds])} ผลรวมเท่ากับ 1`;
+ if(S.net.act[p]==='softmax'){const av=F.A[p+1][ds];return`a${sup(p+2)} = softmax(z${sup(p+2)}) = ${vec(av)} ผลรวมเท่ากับ 1`+(S.sc.task==='multi'&&p===L()-1?` · ค่ามากที่สุดคือ ${S.sc.classNames[argmax(av)]}`:'');}
  if(s.j>=0)return`ได้ ${aSym(p,s.j)} = ${actName(p)}(${zSym(p,s.j)}) = ${actName(p)}(${fmt(F.Z[p][ds][s.j])}) ${isApx(F.A[p+1][ds][s.j])?'≈':'='} ${fmt(F.A[p+1][ds][s.j])}`;
  return`ได้ a${sup(p+2)} = ${actName(p)}(z${sup(p+2)}) ทั้งชั้น = ${vec(F.A[p+1][ds])}`;}
 function zLines(p,j,ds){const W=S.net.W[p],b=S.net.b[p],a=S.F.A[p][ds],d=a.length,out=[];
@@ -466,7 +486,8 @@ function calcHTML(s){const ds=dispIdx(),F=S.F,n=L(),nn=inputsUsed().length,multi
  if(s.t==='start'){ln(`a${sup(1)} = x = ${vec(F.A[0][ds])}${S.conv==='col'?'ᵀ':''}`);if(multi)note(`ซ้อน ${nn} ตัวอย่าง: แบบสไลด์ หนึ่งคอลัมน์ = หนึ่งตัวอย่าง (${shapeIn(0)}) · แบบการบ้าน หนึ่งแถว = หนึ่งตัวอย่าง`);
   note(`โครงข่าย ${sizes().join('-')} มีพารามิเตอร์ ${S.net.W.reduce((t,W)=>t+W.length*W[0].length+W.length,0)} ตัว (น้ำหนัก + bias)`);if(S.sc.note)note(S.sc.note);return H.join('');}
  if(s.t==='end'){const y=F.A[n][ds];ln(`ŷ = a${sup(n+1)} = ${vec(y)}`,'g');if(multi)note('ทุกตัวอย่าง: '+F.A[n].map((r,i)=>`#${i+1} ${vec(r,3)}`).join(' · '));
-  if(S.sc.task){const yv=y[0];ln(predText(yv),'g');const tt=truthText(yv);if(tt)note(tt);if(S.sc.task==='reg')note('output ใช้ identity จึงได้ตัวเลขโดยตรง (ไม่ถูกบีบให้อยู่ระหว่าง 0 ถึง 1 แบบ σ)');else note('output ใช้ σ จึงได้ค่าระหว่าง 0 ถึง 1 อ่านเป็นความน่าจะเป็น แล้วใช้เกณฑ์ 0.5 ตัดสินคลาส');return H.join('');}
+  if(S.sc.task){ln(predText(y),'g');const tt=truthText(y);if(tt)note(tt);if(S.sc.task==='multi'){const sm=y.reduce((a,b)=>a+b,0);note(`output ใช้ softmax: ทุกค่าอยู่ระหว่าง 0 ถึง 1 และรวมกันได้ ${fmt(sm,3)} จึงอ่านเป็นความน่าจะเป็นของแต่ละสายพันธุ์ แล้วเลือกสายพันธุ์ที่ค่าสูงสุด (argmax)`+(S.batch&&inputsUsed().length>1?'':''));return H.join('');}
+  if(S.sc.task==='reg')note('output ใช้ identity จึงได้ตัวเลขโดยตรง (ไม่ถูกบีบให้อยู่ระหว่าง 0 ถึง 1 แบบ σ)');else note('output ใช้ σ จึงได้ค่าระหว่าง 0 ถึง 1 อ่านเป็นความน่าจะเป็น แล้วใช้เกณฑ์ 0.5 ตัดสินคลาส');return H.join('');}
   const lb=curLabels();if(lb&&!S.probe){const yy=lb[S.batch?ds:Math.min(S.sample,S.X.length-1)];if(yy!=null&&y.length===1)note(`ค่าจริงของตัวอย่างนี้ y = ${yy} · ทำนาย ${y[0]>=0.5?1:0} ${(y[0]>=0.5?1:0)===yy?'<span class="ok">ถูก</span>':'<b style="color:var(--red)">ผิด</b>'}`);}return H.join('');}
  const p=s.p,h=S.net.W[p].length,sm=S.net.act[p]==='softmax';const js=s.j>=0?[s.j]:[...Array(h).keys()];
  if(s.j<0){ln(eqLayer(p));note(shapeLine(p));}
@@ -481,7 +502,7 @@ function focusSet(s){if(!s||(s.t!=='z'&&s.t!=='a'))return null;const h=S.net.W[s
 function diagramSVG(small){const sz=sizes(),nL=sz.length,net=S.net,K=known(S.k),s=S.steps[S.k],fc=focusSet(s),ds=dispIdx(),F=S.F;
  const box=$(small?'#figMini':'#figDiag').getBoundingClientRect();const bw=box.width||820,bh=box.height||500;const VW=Math.round(Math.max(small?420:440,Math.min(small?600:820,bw*1.25))),VH=Math.round(VW*bh/bw)||500,top=small?50:72,bot=small?46:76,avail=VH-top-bot;const maxN=Math.max(...sz);
  const r=Math.max(small?11:14,Math.min(small?19:28,avail/(maxN*2.6)));const gap=Math.min(avail/maxN,r*3.3);
- const nm=!!S.sc.short;const fx=nm&&!!S.sc.scale&&!small&&VW>=700;const X0=nm?(small?92:(fx?178:128)):(small?60:84),X1=VW-(nm?(small?100:140):(small?60:84));const xs=sz.map((_,l)=>X0+l*(X1-X0)/(nL-1));const tight=(X1-X0)/(nL-1)<200;
+ const nm=!!S.sc.short;const fx=nm&&!!S.sc.scale&&!small&&VW>=700;const X0=nm?(small?92:(fx?178:128)):(small?60:84),X1=VW-(nm?(small?(S.sc.icons?112:100):(S.sc.icons?162:140)):(small?60:84));const xs=sz.map((_,l)=>X0+l*(X1-X0)/(nL-1));const tight=(X1-X0)/(nL-1)<200;
  const Y=(l,i)=>top+avail/2+(i-(sz[l]-1)/2)*gap;const bY=VH-bot+(small?14:24);
  let maxW=0;net.W.forEach((W,p)=>{W.forEach(row=>row.forEach(w=>maxW=Math.max(maxW,Math.abs(w))));net.b[p].forEach(v=>maxW=Math.max(maxW,Math.abs(v)));});maxW=maxW||1;
  const E=[],HIT=[],LBL=[],N=[];const totalE=sz.slice(1).reduce((t,h,l)=>t+h*(sz[l]+1),0);
@@ -516,7 +537,11 @@ function diagramSVG(small){const sz=sizes(),nL=sz.length,net=S.net,K=known(S.k),
    if(t2)N.push(`<text x="${x}" y="${y+(t1?r*.38:4)}" text-anchor="middle" font-size="${Math.max(10,r*(t1?.5:.46))}" font-weight="600" font-family="var(--mono)">${t2}</text>`);
    if(l===0&&nm){const rw=rawShown(),xk=K.x.has(i),c=S.sc.scale;N.push(`<text x="${x-r-7}" y="${y-2}" text-anchor="end" font-size="${small?11.5:13.5}">${xk?'x'+sub(i+1)+' ':''}${esc(S.sc.short[i])}</text><text x="${x-r-7}" y="${y+(small?12:15)}" text-anchor="end" font-size="${small?10.5:12}" fill="var(--mut)">${xk?(fx?`= (${fmt(rw[i])} − ${fmt(c.mu[i])}) / ${fmt(c.sd[i])}`:`ดิบ ${fmt(rw[i])}`):'ค่าดิบ'}</text>`);}
    else if(l===0)N.push(`<text x="${x-r-7}" y="${y+4}" text-anchor="end" font-size="${small?12:14}">x${sub(i+1)}</text>`);
-   if(l===nL-1&&nm){const lt=S.sc.outShort;N.push(`<text x="${x+r+7}" y="${y-2}" font-size="${small?11.5:13.5}">ŷ ${esc(lt)}</text>`);
+   if(l===nL-1&&nm&&S.sc.task==='multi'){const ak=K.a.has((l-1)+':'+i),pv=F.A[l][ds],win=ak&&argmax(pv)===i,lab=labShown();const R=Math.max(small?10:13,Math.min(small?13:17,r*.72));
+     const op=ak?(.3+.7*pv[i]):1;N.push(pengSVG(i,x+r+5+R,y,R,op,win));const tx=x+r+10+2*R;
+     N.push(`<text x="${tx}" y="${y-2}" font-size="${small?11:13}" font-weight="${win?700:400}">${esc(S.sc.classShort[i])}</text>`);
+     const sub2=(lab===i?'✓ ค่าจริง':'');if(sub2)N.push(`<text x="${tx}" y="${y+(small?12:15)}" font-size="${small?10:11.5}" fill="var(--mut)">${sub2}</text>`);}
+   else if(l===nL-1&&nm){const lt=S.sc.outShort;N.push(`<text x="${x+r+7}" y="${y-2}" font-size="${small?11.5:13.5}">ŷ ${esc(lt)}</text>`);
      const lab=labShown();if(lab!=null)N.push(`<text x="${x+r+7}" y="${y+(small?12:15)}" font-size="${small?10.5:12}" fill="var(--mut)">ค่าจริง ${S.sc.task==='bin'?esc(S.sc.classShort[lab]):fmt(lab,1)}</text>`);}
    else if(l===nL-1)N.push(`<text x="${x+r+7}" y="${y+4}" font-size="${small?12:14}">ŷ${sub(i+1)}</text>`);
    else if(l>0&&!small&&sz[l]<=6)N.push(`<text x="${x}" y="${y-r-4}" text-anchor="middle" font-size="11" fill="var(--mut)">${single()?'':(L()===2&&sz[1]<=6?'h'+sub(i+1):'')}</text>`);}
@@ -638,7 +663,7 @@ function fitMat(){const fig=$('#figMat'),mz=$('#mz');if(!mz||fig.hidden)return;c
 function badgeText(s){if(s.t==='start')return S.sc.scale?'● ข้อมูลดิบ':'● เริ่ม';if(s.t==='scale')return'✔ ปรับสเกล '+(s.j>=0?'x'+sub(s.j+1):'x');if(s.t==='end')return'■ จบ';const p=s.p,j=s.j;
  if(s.t==='z')return'▷ คำนวณ '+(j>=0?zSym(p,j):'z'+sup(p+2));return'✔ ได้ '+(j>=0?aSym(p,j):'a'+sup(p+2));}
 function stepLayerTxt(s){if(s.t==='start'||s.t==='scale')return'input';if(s.t==='end')return'output';return'ชั้น '+(s.p+2);}
-function render(){const s=S.steps[S.k];const c=stepColor(s);$('#desc').className=c==='y'?'y':c==='g'?'g':'';$('#badge').textContent=badgeText(s);$('#capText').innerHTML=capText(s).replace(/^เริ่ม: /,'');
+function render(){const s=S.steps[S.k];const c=stepColor(s);$('#desc').className=c==='y'?'y':c==='g'?'g':'';$('#badge').textContent=badgeText(s);$('#capText').innerHTML=capText(s).replace(/^เริ่ม: /,'').replace(s.t==='a'?/^ได้ /:/^$^/,'').replace(s.t==='start'?/^ข้อมูลดิบ /:/^$^/,'');
  $('#stepNo').textContent=`ขั้น ${S.k+1}/${S.steps.length} · ${stepLayerTxt(s)}`;renderScrub();
  $('#firstBtn').disabled=$('#backBtn').disabled=$('#prevLBtn').disabled=S.k===0;$('#lastBtn').disabled=$('#fwdBtn').disabled=$('#nextLBtn').disabled=S.k===S.steps.length-1;
  const nn=inputsUsed().length;$('#calcSub').textContent=S.probe?`จุดที่คลิก (${fmt(S.probe[0],2)}, ${fmt(S.probe[1],2)})`:(S.batch?`แทนค่าตัวอย่างที่ ${dispIdx()+1} จาก ${nn}`:`ตัวอย่างที่ ${sampleNo()}`);
@@ -661,8 +686,8 @@ function renderEditor(){const col=S.conv==='col';let H='';
   const opts=['sigmoid','relu','identity'].concat(isOut&&h>1?['softmax']:[]);
   H+=`<div class="wg"><div class="lt">W${sup(p+1)} (${shapeW(p)}) และ b${sup(p+1)} · ชั้น ${p+2} ใช้ <select data-act="${p}" aria-label="activation ของชั้น ${p+2}">${opts.map(o=>`<option value="${o}" ${S.net.act[p]===o?'selected':''}>${o==='sigmoid'?'σ (sigmoid)':o==='relu'?'ReLU':o}</option>`).join('')}</select></div><table>`;
   const cell=(j,i)=>{const v=i<0?S.net.b[p][j]:W[j][i];const nm=i<0?bSym(p,j):wSym(p,j,i);return`<td class="${i<0?'bcol':''}"><input type="number" step="0.1" value="${v}" data-p="${p}" data-j="${j}" data-i="${i}" aria-label="${nm}" title="${nm}"></td>`;};
-  if(col){H+=`<tr><th></th>${[...Array(d).keys()].map(i=>`<th>${xSym(p,i)}</th>`).join('')}<th>b</th></tr>`;for(let j=0;j<h;j++)H+=`<tr><th>${p===L()-1?'ŷ'+sub(j+1):'neuron '+(j+1)}</th>${[...Array(d).keys()].map(i=>cell(j,i)).join('')}${cell(j,-1)}</tr>`;}
-  else{H+=`<tr><th></th>${[...Array(h).keys()].map(j=>`<th>${p===L()-1?'ŷ'+sub(j+1):'n'+(j+1)}</th>`).join('')}</tr>`;for(let i=0;i<d;i++)H+=`<tr><th>${xSym(p,i)}</th>${[...Array(h).keys()].map(j=>cell(j,i)).join('')}</tr>`;H+=`<tr><th>b</th>${[...Array(h).keys()].map(j=>cell(j,-1)).join('')}</tr>`;}
+  if(col){H+=`<tr><th></th>${[...Array(d).keys()].map(i=>`<th>${xSym(p,i)}</th>`).join('')}<th>b</th></tr>`;for(let j=0;j<h;j++)H+=`<tr><th>${p===L()-1?'ŷ'+sub(j+1)+(S.sc.task==='multi'?' '+S.sc.classShort[j]:''):'neuron '+(j+1)}</th>${[...Array(d).keys()].map(i=>cell(j,i)).join('')}${cell(j,-1)}</tr>`;}
+  else{H+=`<tr><th></th>${[...Array(h).keys()].map(j=>`<th>${p===L()-1?'ŷ'+sub(j+1)+(S.sc.task==='multi'?' '+S.sc.classShort[j]:''):'n'+(j+1)}</th>`).join('')}</tr>`;for(let i=0;i<d;i++)H+=`<tr><th>${xSym(p,i)}</th>${[...Array(h).keys()].map(j=>cell(j,i)).join('')}</tr>`;H+=`<tr><th>b</th>${[...Array(h).keys()].map(j=>cell(j,-1)).join('')}</tr>`;}
   H+='</table></div>';}
  $('#wEditor').innerHTML=H;markSel();}
 const selKey=(p,j,i)=>p+':'+j+':'+i;
@@ -679,7 +704,8 @@ function parseData(txt){const d=sizes()[0],rows=[],labs=[];const lines=txt.split
  for(let k=0;k<lines.length;k++){const t=lines[k].replace(/#.*/,'').trim();if(!t)continue;const parts=t.split(/[\s,;]+/).filter(Boolean);const nums=[];
   for(const q of parts){const v=Number(q.replace('−','-'));if(!isFinite(v))return{err:`บรรทัด ${k+1}: "${q}" ไม่ใช่ตัวเลข`};nums.push(v);}
   if(nums.length!==d&&nums.length!==d+1)return{err:`บรรทัด ${k+1}: ต้องมีตัวเลข ${d} ค่า (หรือ ${d+1} ค่า ถ้าใส่คลาส y ต่อท้าย) แต่พบ ${nums.length} ค่า`};
-  if(nums.length===d+1&&S.sc.task!=='reg'&&nums[d]!==0&&nums[d]!==1)return{err:`บรรทัด ${k+1}: คลาส y ต้องเป็น 0 หรือ 1`};
+  if(nums.length===d+1&&S.sc.task==='multi'){const K=S.sc.classNames.length;if(!Number.isInteger(nums[d])||nums[d]<0||nums[d]>=K)return{err:`บรรทัด ${k+1}: สายพันธุ์ต้องเป็น ${S.sc.classNames.map((c,i)=>i+' = '+c).join(', ')}`};}
+  else if(nums.length===d+1&&S.sc.task!=='reg'&&nums[d]!==0&&nums[d]!==1)return{err:`บรรทัด ${k+1}: คลาส y ต้องเป็น 0 หรือ 1`};
   rows.push(nums.slice(0,d));labs.push(nums.length===d+1?nums[d]:null);}
  if(!rows.length)return{err:'ต้องมีอย่างน้อย 1 ตัวอย่าง'};if(rows.length>12)return{err:`ใส่ได้ไม่เกิน 12 ตัวอย่าง (พบ ${rows.length})`};
  return{rows,labs:labs.some(v=>v!=null)?labs:null};}
@@ -693,7 +719,7 @@ function loadScn(id,keepK=false){const sc=byId(id)||SCN[0];stop();S.sc=sc;S.net=
  $('#scn').value=sc.id;$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.g===sc.g));
  $$('input[name=gran]').forEach(r=>r.checked=r.value===S.gran);$('#batchSw').checked=S.batch;
  $('#dataBox').value=dataText();$('#dataErr').textContent='';
- $('#dataNote').textContent=sc.names?`หนึ่งบรรทัดต่อหนึ่งตัวอย่าง (ค่าดิบ ระบบปรับสเกลให้): ${sc.names.join(', ')}, ตามด้วย${sc.task==='reg'?'ราคาจริง (พันดอลลาร์)':'ค่าจริง 0 = ไม่เป็น, 1 = เป็น'} ถ้ามี · ไม่เกิน 12 ตัวอย่าง`:`หนึ่งบรรทัดต่อหนึ่งตัวอย่าง ตัวเลข ${sizes()[0]} ค่า คั่นด้วยจุลภาคหรือเว้นวรรค${sizes()[0]===2?' (ใส่คลาส y = 0 หรือ 1 เป็นค่าที่ 3 ได้ ใช้แสดงในระนาบ)':''} · # ตามด้วยหมายเหตุ · ไม่เกิน 12 ตัวอย่าง`+(sc.points?' · จุดข้อมูลดอกไม้ในระนาบเป็นชุดคงที่ ช่องนี้ใช้สำหรับการคำนวณทีละขั้น':'');
+ $('#dataNote').textContent=sc.names?`หนึ่งบรรทัดต่อหนึ่งตัวอย่าง (ค่าดิบ ระบบปรับสเกลให้): ${sc.names.join(', ')}, ตามด้วย${sc.task==='reg'?'ราคาจริง (พันดอลลาร์)':sc.task==='multi'?'สายพันธุ์จริง '+sc.classNames.map((c,i)=>i+' = '+c).join(', '):'ค่าจริง 0 = ไม่เป็น, 1 = เป็น'} ถ้ามี · ไม่เกิน 12 ตัวอย่าง`:`หนึ่งบรรทัดต่อหนึ่งตัวอย่าง ตัวเลข ${sizes()[0]} ค่า คั่นด้วยจุลภาคหรือเว้นวรรค${sizes()[0]===2?' (ใส่คลาส y = 0 หรือ 1 เป็นค่าที่ 3 ได้ ใช้แสดงในระนาบ)':''} · # ตามด้วยหมายเหตุ · ไม่เกิน 12 ตัวอย่าง`+(sc.points?' · จุดข้อมูลดอกไม้ในระนาบเป็นชุดคงที่ ช่องนี้ใช้สำหรับการคำนวณทีละขั้น':'');
  try{history.replaceState(null,'','#'+sc.id);}catch(e){}
  renderEditor();S.steps=[];S.k=0;S.F=forward(S.net,inputsUsed());S.steps=buildSteps();S.k=0;setView(sc.view);}
 function go(k){S.k=Math.max(0,Math.min(k,S.steps.length-1));render();}
