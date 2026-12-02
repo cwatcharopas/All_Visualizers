@@ -149,7 +149,7 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
     <button class="tab" role="tab" id="tabB" data-g="B">B · Activation และเส้นแบ่ง</button>
   </div>
   <select id="scn" aria-label="เลือกสถานการณ์"></select>
-  <label title="ขั้นสีเหลือง: ได้ net input z แล้วแต่ยังไม่ผ่าน activation ถ้าปิด แต่ละ neuron (หรือชั้น) เหลือขั้นสีเขียวขั้นเดียว"><input type="checkbox" id="preSw" checked> แสดงขั้น net input z</label>
+  <label title="ขั้นสีเหลือง: ได้ net input z แล้วแต่ยังไม่ผ่าน activation ถ้าปิด แต่ละ neuron (หรือชั้น) เหลือขั้นสีเขียวขั้นเดียว และตัวอย่างข้อมูลจริงจะข้ามขั้นสีเหลือง &quot;กำลังปรับสเกล&quot;"><input type="checkbox" id="preSw" checked> แสดงขั้น net input z</label>
 </header>
 
 <div id="stick">
@@ -276,6 +276,7 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
     <h3>สีของขั้น</h3>
     <ul>
       <li><span class="ic-y" style="padding:0 .35rem;border-radius:4px">▷ เหลือง</span> ได้ net input z = ผลรวมถ่วงน้ำหนัก + bias แล้ว แต่ยังไม่ผ่าน activation</li>
+      <li>โหนด input ของตัวอย่างข้อมูลจริง: <b>สีเทา</b> = ข้อมูลดิบ (หน่วยจริง) → <b>สีเหลือง</b> = กำลังปรับสเกล → <b>สีฟ้า</b> = ค่า x ที่ปรับสเกลแล้ว ซึ่งโครงข่ายใช้คำนวณ</li>
       <li><span class="ic-g" style="padding:0 .35rem;border-radius:4px">✔ เขียว</span> ได้ a = f(z) ส่งต่อให้ชั้นถัดไป</li>
       <li>ปิดสวิตช์ "แสดงขั้น net input z" แล้วแต่ละ neuron (หรือชั้น) เหลือขั้นสีเขียวขั้นเดียว ซึ่งแสดงทั้ง z และ a</li>
     </ul>
@@ -423,13 +424,13 @@ function forward(net,Xs){const A=[Xs.map(r=>r.slice())],Z=[];for(let p=0;p<net.W
 
 /* ---------- steps ---------- */
 function buildSteps(){const st=[{t:'start',p:-1,j:-1}],n=L();
- if(S.sc.scale){if(S.gran==='layer')st.push({t:'scale',p:-1,j:-1});else for(let i=0;i<sizes()[0];i++)st.push({t:'scale',p:-1,j:i});}
+ if(S.sc.scale){if(S.gran==='layer'){if(S.pre)st.push({t:'scale',p:-1,j:-1,y:true});st.push({t:'scale',p:-1,j:-1});}else for(let i=0;i<sizes()[0];i++){if(S.pre)st.push({t:'scale',p:-1,j:i,y:true});st.push({t:'scale',p:-1,j:i});}}
  for(let p=0;p<n;p++){const h=S.net.W[p].length,sm=S.net.act[p]==='softmax';
   if(S.gran==='layer'){if(S.pre)st.push({t:'z',p,j:-1});st.push({t:'a',p,j:-1});}
   else if(sm){if(S.pre)for(let j=0;j<h;j++)st.push({t:'z',p,j});st.push({t:'a',p,j:-1});}
   else for(let j=0;j<h;j++){if(S.pre)st.push({t:'z',p,j});st.push({t:'a',p,j});}}
  st.push({t:'end',p:n-1,j:-1});return st;}
-function known(k){const z=new Set(),a=new Set(),x=new Set(S.sc.scale?[]:[...Array(sizes()[0]).keys()]);for(let i=0;i<=k&&i<S.steps.length;i++){const s=S.steps[i];if(s.t==='scale'){if(s.j<0)for(let q=0;q<sizes()[0];q++)x.add(q);else x.add(s.j);continue;}if(s.t==='end')for(let q=0;q<sizes()[0];q++)x.add(q);if(s.t!=='z'&&s.t!=='a')continue;for(let q=0;q<sizes()[0];q++)x.add(q);const h=S.net.W[s.p].length,js=s.j<0?[...Array(h).keys()]:[s.j];for(const j of js){z.add(s.p+':'+j);if(s.t==='a')a.add(s.p+':'+j);}}return{z,a,x};}
+function known(k){const z=new Set(),a=new Set(),x=new Set(S.sc.scale?[]:[...Array(sizes()[0]).keys()]);for(let i=0;i<=k&&i<S.steps.length;i++){const s=S.steps[i];if(s.t==='scale'){if(s.y)continue;if(s.j<0)for(let q=0;q<sizes()[0];q++)x.add(q);else x.add(s.j);continue;}if(s.t==='end')for(let q=0;q<sizes()[0];q++)x.add(q);if(s.t!=='z'&&s.t!=='a')continue;for(let q=0;q<sizes()[0];q++)x.add(q);const h=S.net.W[s.p].length,js=s.j<0?[...Array(h).keys()]:[s.j];for(const j of js){z.add(s.p+':'+j);if(s.t==='a')a.add(s.p+':'+j);}}return{z,a,x};}
 
 /* ---------- symbols ---------- */
 const wSym=(p,j,i)=>single()?'w'+sub(i+1):'w'+sup(p+1)+(S.conv==='col'?sub(j+1)+sub(i+1):sub(i+1)+sub(j+1));
@@ -449,14 +450,15 @@ function shapeOut(p){const h=sizes()[p+1],n=inputsUsed().length;return S.conv===
 const vec=(v,d=4)=>'['+v.map(x=>fmt(x,d)).join(', ')+']';
 
 /* ---------- caption & calc ---------- */
-function stepColor(s){return s.t==='z'?'y':s.t==='start'?'n':'g';}
-function scaleLine(i,ds){const c=S.sc.scale,r=rawShown();return`x${sub(i+1)} = (${S.sc.short[i]} − μ${sub(i+1)}) / σ${sub(i+1)} = (${fmt(r[i])} − ${fmt(c.mu[i])}) / ${fmt(c.sd[i])} = ${fmt(S.F.A[0][ds][i])}`;}
+function stepColor(s){return s.t==='z'||(s.t==='scale'&&s.y)?'y':s.t==='start'?'n':'g';}
+function scaleLine(i,ds,q){const c=S.sc.scale,r=rawShown();return`x${sub(i+1)} = (${S.sc.short[i]} − μ${sub(i+1)}) / σ${sub(i+1)} = (${fmt(r[i])} − ${fmt(c.mu[i])}) / ${fmt(c.sd[i])} = ${q?'?':fmt(S.F.A[0][ds][i])}`;}
 function eqLayer(p){if(S.merge)return (S.conv==='col'?'z':'Z')+sup(p+2)+' = '+(S.conv==='col'?wbName(p)+'·'+in1Name(p):in1Name(p)+'·'+wbName(p));return S.conv==='col'?`z${sup(p+2)} = W${sup(p+1)}a${sup(p+1)} + b${sup(p+1)}`:`Z${sup(p+2)} = A${sup(p+1)}W${sup(p+1)} + b${sup(p+1)}`;}
 function shapeLine(p){if(S.merge){const c=S.conv==='col',d1=sizes()[p]+1;return c?`รูปร่าง: (${wbShape(p)})·(${in1Shape(p)}) → ตัวกลาง ${d1} = ${d1} ✓ ได้ ${shapeOut(p)} โดยไม่ต้องบวก b แยก`:`รูปร่าง: (${in1Shape(p)})·(${wbShape(p)}) → ตัวกลาง ${d1} = ${d1} ✓ ได้ ${shapeOut(p)} โดยไม่ต้องบวก b แยก`;}const c=S.conv==='col';const inS=shapeIn(p),wS=shapeW(p),bS=shapeB(p),oS=shapeOut(p);const d=sizes()[p];
  return c?`รูปร่าง: (${wS})·(${inS}) → ตัวกลาง ${d} = ${d} ✓ ได้ ${oS} แล้วบวก b (${bS}) ทุกคอลัมน์`:`รูปร่าง: (${inS})·(${wS}) → ตัวกลาง ${d} = ${d} ✓ ได้ ${oS} แล้วบวก b (${bS}) ทุกแถว`;}
 function capText(s){const ds=dispIdx(),F=S.F,n=L();const sn=sampleNo();const who=S.probe?`จุดที่คลิก (${fmt(S.probe[0],2)}, ${fmt(S.probe[1],2)})`:(S.batch?`ทั้ง ${inputsUsed().length} ตัวอย่าง`:`ตัวอย่างที่ ${sn}`);
  if(s.t==='start'&&S.sc.scale){const r=rawShown();return`ข้อมูลดิบ${S.batch?` ตัวอย่างที่ ${ds+1}`:` ของตัวอย่างที่ ${sn}`}: ${S.sc.short.map((nm,i)=>nm+' '+fmt(r[i])).join(', ')} · ค่ามีหน่วยต่างกันมาก ขั้นถัดไปจึงปรับสเกลก่อนส่งเข้าโครงข่าย`;}
- if(s.t==='scale'){if(s.j>=0)return'ปรับสเกล '+scaleLine(s.j,ds);return`ปรับสเกลทุกตัวแปรด้วย x = (ค่าดิบ − μ) / σ ได้ a${sup(1)} = x = ${vec(F.A[0][ds],3)} พร้อมส่งเข้าโครงข่าย`;}
+ if(s.t==='scale'&&s.y){const r=rawShown(),u=s.j>=0?[s.j]:[...Array(sizes()[0]).keys()];return`ข้อมูลดิบ ${u.map(i=>S.sc.short[i]+' = '+fmt(r[i])).join(', ')} ยังส่งเข้าโครงข่ายไม่ได้ ต้องปรับสเกลก่อนด้วย x = (ค่าดิบ − μ) / σ`;}
+ if(s.t==='scale'){if(s.j>=0)return'ปรับสเกล '+scaleLine(s.j,ds)+' · โหนดสีฟ้าคือค่าที่ปรับสเกลแล้ว ไม่ใช่ข้อมูลดิบ';return`ปรับสเกลทุกตัวแปรด้วย x = (ค่าดิบ − μ) / σ ได้ a${sup(1)} = x = ${vec(F.A[0][ds],3)} พร้อมส่งเข้าโครงข่าย · โหนดสีฟ้าคือค่าที่ปรับสเกลแล้ว ไม่ใช่ข้อมูลดิบ`;}
  if(s.t==='start')return S.batch&&!S.probe?`เริ่ม: a${sup(1)} = x ซ้อน ${inputsUsed().length} ตัวอย่างเป็นเมทริกซ์ ${shapeIn(0)}`:`เริ่ม: a${sup(1)} = x ของ${who} = ${vec(F.A[0][ds])}`;
  if(s.t==='end'&&S.sc.task){const yv=F.A[n][ds],y=yv[0];const tt=truthText(yv);return`ได้ ŷ = ${S.sc.task==='multi'?vec(yv,3):S.sc.task==='reg'?fmt(y,1):fmt(y,3)}: ${predText(yv)}`+(tt?' · '+tt:'');}
  if(s.t==='end'){const y=F.A[n][ds];let t=`ได้ ŷ = a${sup(n+1)} = ${vec(y)}`+(S.batch&&!S.probe?` (ตัวอย่างที่ ${ds+1})`:'');if(y.length===1&&S.net.act[n-1]==='sigmoid')t+=` → ŷ ${y[0]>=0.5?'≥':'<'} 0.5 จึงทำนายคลาส ${y[0]>=0.5?1:0}`;else if(y.length>1)t+=` → ค่ามากที่สุดคือ ŷ${sub(y.indexOf(Math.max(...y))+1)}`;return t;}
@@ -481,7 +483,7 @@ function softLines(p,ds){const z=S.F.Z[p][ds],e=z.map(Math.exp),s=e.reduce((x,y)
 function calcHTML(s){const ds=dispIdx(),F=S.F,n=L(),nn=inputsUsed().length,multi=S.batch&&nn>1;const H=[];const ln=(t,c='')=>H.push(`<div class="ln ${c}">${t}</div>`);const note=t=>H.push(`<div class="note">${t}</div>`);
  if(s.t==='start'&&S.sc.scale){const r=rawShown();S.sc.names.forEach((nm,i)=>ln(`${nm} = ${fmt(r[i])}`));note('นี่คือข้อมูลดิบที่ได้จากชุดข้อมูล ตัวแปรมีหน่วยและขนาดต่างกัน ขั้นถัดไปจะปรับสเกลให้เป็น x ก่อน แล้วจึงส่งเข้าโครงข่าย');if(S.sc.note)note(S.sc.note);return H.join('');}
  if(s.t==='scale'){const K=known(S.k);note('ปรับสเกล: x = (ค่าดิบ − μ) / σ โดย μ, σ คือค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐานของข้อมูลชุดฝึก ทุกตัวแปรจึงมีขนาดใกล้กัน '+S.sc.scaleWhy);
-  const js=s.j>=0?[s.j]:[...Array(sizes()[0]).keys()];js.forEach(i=>ln(scaleLine(i,ds),'g'));if(K.x.size===sizes()[0])ln(`a${sup(1)} = x = ${vec(F.A[0][ds])}${S.conv==='col'?'ᵀ':''}`);
+  const js=s.j>=0?[s.j]:[...Array(sizes()[0]).keys()];js.forEach(i=>ln(scaleLine(i,ds,s.y),s.y?'y':'g'));if(s.y){note('ขั้นถัดไปจะได้ค่า x ที่ปรับสเกลแล้ว ซึ่งเป็นค่าที่โครงข่ายใช้จริง');return H.join('');}if(K.x.size===sizes()[0])ln(`a${sup(1)} = x = ${vec(F.A[0][ds])}${S.conv==='col'?'ᵀ':''}`);
   note(`โครงข่าย ${sizes().join('-')} มีพารามิเตอร์ ${S.net.W.reduce((t,W)=>t+W.length*W[0].length+W.length,0)} ตัว (น้ำหนัก + bias)`);return H.join('');}
  if(s.t==='start'){ln(`a${sup(1)} = x = ${vec(F.A[0][ds])}${S.conv==='col'?'ᵀ':''}`);if(multi)note(`ซ้อน ${nn} ตัวอย่าง: แบบสไลด์ หนึ่งคอลัมน์ = หนึ่งตัวอย่าง (${shapeIn(0)}) · แบบการบ้าน หนึ่งแถว = หนึ่งตัวอย่าง`);
   note(`โครงข่าย ${sizes().join('-')} มีพารามิเตอร์ ${S.net.W.reduce((t,W)=>t+W.length*W[0].length+W.length,0)} ตัว (น้ำหนัก + bias)`);if(S.sc.note)note(S.sc.note);return H.join('');}
@@ -527,7 +529,7 @@ function diagramSVG(small){const sz=sizes(),nL=sz.length,net=S.net,K=known(S.k),
    placed.push(best[2]);const[cx,cy]=best;
    LBL.push(`<g opacity="${L.op}"><rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="4" fill="#fff" stroke="${L.col}" stroke-width="${L.isPri?2.4:L.isSel?1.6:.8}"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11.5" fill="${L.col}" font-family="var(--mono)">${L.txt}</text></g>`);}}
  for(let l=0;l<nL;l++){for(let i=0;i<sz[l];i++){const x=xs[l],y=Y(l,i);let fill='#fff',stroke='#9aa3b5',sw=1.5,t1='',t2='';
-   if(l===0){const xk=K.x.has(i);fill=xk?'#e8f0fd':'#f3f4f7';stroke=xk?'#4a78c2':'#8a93a6';t2=xk?fmt(F.A[0][ds][i],2):fmt(rawShown()[i]);if(s.t==='scale'&&(s.j===i||s.j<0))sw=3.2;}
+   if(l===0){const xk=K.x.has(i),xy=!xk&&s.t==='scale'&&s.y&&(s.j===i||s.j<0);fill=xk?'#e8f0fd':xy?'var(--yel)':'#f3f4f7';stroke=xk?'#4a78c2':xy?'var(--yelS)':'#8a93a6';t2=xk?fmt(F.A[0][ds][i],2):fmt(rawShown()[i]);if(s.t==='scale'&&(s.j===i||s.j<0))sw=3.2;}
    else{const key=(l-1)+':'+i;const zk=K.z.has(key),ak=K.a.has(key);const zv=F.Z[l-1][ds][i],av=F.A[l][ds][i];
     if(ak){fill='var(--grn)';stroke='var(--grnS)';t2=fmt(av,r>=20?3:2);t1=r>=20?'z '+fmt(zv,2):'';}else if(zk){fill='var(--yel)';stroke='var(--yelS)';t2='z '+fmt(zv,2);}
     if(l===nL-1&&!ak&&!zk)stroke='#d08a3a';
@@ -535,7 +537,7 @@ function diagramSVG(small){const sz=sizes(),nL=sz.length,net=S.net,K=known(S.k),
    N.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
    if(t1)N.push(`<text x="${x}" y="${y-r*.28}" text-anchor="middle" font-size="${Math.max(9,r*.38)}" fill="var(--mut)" font-family="var(--mono)">${t1}</text>`);
    if(t2)N.push(`<text x="${x}" y="${y+(t1?r*.38:4)}" text-anchor="middle" font-size="${Math.max(10,r*(t1?.5:.46))}" font-weight="600" font-family="var(--mono)">${t2}</text>`);
-   if(l===0&&nm){const rw=rawShown(),xk=K.x.has(i),c=S.sc.scale;N.push(`<text x="${x-r-7}" y="${y-2}" text-anchor="end" font-size="${small?11.5:13.5}">${xk?'x'+sub(i+1)+' ':''}${esc(S.sc.short[i])}</text><text x="${x-r-7}" y="${y+(small?12:15)}" text-anchor="end" font-size="${small?10.5:12}" fill="var(--mut)">${xk?(fx?`= (${fmt(rw[i])} − ${fmt(c.mu[i])}) / ${fmt(c.sd[i])}`:`ดิบ ${fmt(rw[i])}`):'ค่าดิบ'}</text>`);}
+   if(l===0&&nm){const rw=rawShown(),xk=K.x.has(i),c=S.sc.scale;N.push(`<text x="${x-r-7}" y="${y-2}" text-anchor="end" font-size="${small?11.5:13.5}">${xk?'x'+sub(i+1)+' ':''}${esc(S.sc.short[i])}</text><text x="${x-r-7}" y="${y+(small?12:15)}" text-anchor="end" font-size="${small?10.5:12}" fill="var(--mut)">${xk?(fx?`= (${fmt(rw[i])} − ${fmt(c.mu[i])}) / ${fmt(c.sd[i])}`:`ดิบ ${fmt(rw[i])}`):(s.t==='scale'&&s.y&&(s.j===i||s.j<0)?(fx?`(${fmt(rw[i])} − ${fmt(c.mu[i])}) / ${fmt(c.sd[i])} = ?`:'กำลังปรับสเกล'):'ค่าดิบ')}</text>`);}
    else if(l===0)N.push(`<text x="${x-r-7}" y="${y+4}" text-anchor="end" font-size="${small?12:14}">x${sub(i+1)}</text>`);
    if(l===nL-1&&nm&&S.sc.task==='multi'){const ak=K.a.has((l-1)+':'+i),pv=F.A[l][ds],win=ak&&argmax(pv)===i,lab=labShown();const R=Math.max(small?10:13,Math.min(small?13:17,r*.72));
      const op=ak?(.3+.7*pv[i]):1;N.push(pengSVG(i,x+r+5+R,y,R,op,win));const tx=x+r+10+2*R;
@@ -660,7 +662,7 @@ function fitMat(){const fig=$('#figMat'),mz=$('#mz');if(!mz||fig.hidden)return;c
  mz.classList.add('wrap');const eqs=[...mz.querySelectorAll('.meq')];let k=MZ_MAX;
  for(;k>1;k=Math.round((k-0.1)*100)/100){mz.style.setProperty('--mz',k);if(mz.scrollWidth<=mz.clientWidth+1&&eqs.every(e=>e.scrollWidth<=e.clientWidth+1&&eqLines(e)<=2))break;}
  if(k<=1)mz.style.setProperty('--mz',1);fig.dataset.w=fig.clientWidth;fig.dataset.mz=k;}
-function badgeText(s){if(s.t==='start')return S.sc.scale?'● ข้อมูลดิบ':'● เริ่ม';if(s.t==='scale')return'✔ ปรับสเกล '+(s.j>=0?'x'+sub(s.j+1):'x');if(s.t==='end')return'■ จบ';const p=s.p,j=s.j;
+function badgeText(s){if(s.t==='start')return S.sc.scale?'● ข้อมูลดิบ':'● เริ่ม';if(s.t==='scale')return(s.y?'▷ กำลังปรับสเกล ':'✔ ปรับสเกลแล้ว ')+(s.j>=0?'x'+sub(s.j+1):'x');if(s.t==='end')return'■ จบ';const p=s.p,j=s.j;
  if(s.t==='z')return'▷ คำนวณ '+(j>=0?zSym(p,j):'z'+sup(p+2));return'✔ ได้ '+(j>=0?aSym(p,j):'a'+sup(p+2));}
 function stepLayerTxt(s){if(s.t==='start'||s.t==='scale')return'input';if(s.t==='end')return'output';return'ชั้น '+(s.p+2);}
 function render(){const s=S.steps[S.k];const c=stepColor(s);$('#desc').className=c==='y'?'y':c==='g'?'g':'';$('#badge').textContent=badgeText(s);$('#capText').innerHTML=capText(s).replace(/^เริ่ม: /,'').replace(s.t==='a'?/^ได้ /:/^$^/,'').replace(s.t==='start'?/^ข้อมูลดิบ /:/^$^/,'');
@@ -815,7 +817,7 @@ new ResizeObserver(()=>{const f=$('#figMat');if(S.view==='mat'&&+f.dataset.w!==f
  sp.addEventListener('keydown',e=>{const m={ArrowLeft:-2,ArrowRight:2};if(e.key in m){set(cur+m[e.key]);}else if(e.key==='Home'){set(0);}else if(e.key==='End'){set(100);}else return;e.preventDefault();e.stopPropagation();render();});
  window.addEventListener('resize',()=>set(cur,false));requestAnimationFrame(()=>set(cur,false));})();
 
-$('#legend').innerHTML='<b>สัญลักษณ์:</b> <span class="ic-y" style="padding:0 .3rem;border-radius:4px">▷</span> ได้ net input z แล้ว ยังไม่ผ่าน activation · <span class="ic-g" style="padding:0 .3rem;border-radius:4px">✔</span> ได้ a = f(z) · เส้นทึบสีน้ำเงิน = น้ำหนักบวก · เส้นประสีส้ม = น้ำหนักลบ · ความหนาตาม |w| · สี่เหลี่ยม 1 = ตัวเข้าของ bias · ระนาบ: สีฟ้า ŷ ใกล้ 0, สีส้ม ŷ ใกล้ 1, เส้นทึบสีเข้ม ŷ = 0.5, เส้นประสีม่วง z = 0 ของ neuron ชั้นซ่อน · ○ คลาส 0 · ✕ คลาส 1 · วงแดง = ทำนายผิด · เนื้อหาตามสไลด์ "Introduction to Neural Nets" (Intel) สัปดาห์ 2';
+$('#legend').innerHTML='<b>สัญลักษณ์:</b> โหนด input ของตัวอย่างข้อมูลจริง: สีเทา = ข้อมูลดิบ · สีเหลือง = กำลังปรับสเกล · สีฟ้า = ปรับสเกลแล้ว · <span class="ic-y" style="padding:0 .3rem;border-radius:4px">▷</span> ได้ net input z แล้ว ยังไม่ผ่าน activation · <span class="ic-g" style="padding:0 .3rem;border-radius:4px">✔</span> ได้ a = f(z) · เส้นทึบสีน้ำเงิน = น้ำหนักบวก · เส้นประสีส้ม = น้ำหนักลบ · ความหนาตาม |w| · สี่เหลี่ยม 1 = ตัวเข้าของ bias · ระนาบ: สีฟ้า ŷ ใกล้ 0, สีส้ม ŷ ใกล้ 1, เส้นทึบสีเข้ม ŷ = 0.5, เส้นประสีม่วง z = 0 ของ neuron ชั้นซ่อน · ○ คลาส 0 · ✕ คลาส 1 · วงแดง = ทำนายผิด · เนื้อหาตามสไลด์ "Introduction to Neural Nets" (Intel) สัปดาห์ 2';
 
 window.addEventListener('hashchange',()=>{const id=(location.hash||'').slice(1);if(byId(id)&&(!S.sc||id!==S.sc.id))loadScn(id);});
 S.wlab=store.get('wlab2',false);$('#wlabSw').checked=S.wlab;$('#wlabSw').onchange=e=>{S.wlab=e.target.checked;store.set('wlab2',S.wlab);render();};
