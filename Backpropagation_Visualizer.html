@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backpropagation Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sans:Sarabun,system-ui,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--fs:16px;--ink:#1f2430;--mut:#5b6475;--line:#d5d9e2;--soft:#f4f6fa;--panel:#fff;--bg:#eef1f6;--yel:#fff1b8;--yelS:#c99a00;--grn:#d9f2df;--grnS:#2f8a4a;--pos:#2457a6;--neg:#c2571a;--red:#c53030;--acc:#1f3b73;--cream:#fbf0d9;--creamS:#a08850;--split:55.5%}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.45}
+select,button,input{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.5rem .9rem;background:#15203b;color:#fff}
+header h1{font-size:1.12rem;margin:0;white-space:nowrap}
+header h1 small{font-weight:400;opacity:.75;font-size:.8rem;margin-left:.4rem}
+.tabs{display:flex;gap:.3rem;flex-wrap:wrap}
+.tab{border:1px solid #4b5d8f;background:#24325a;color:#fff;border-radius:999px;padding:.15rem .8rem;cursor:pointer;font-size:.9rem;min-height:2.1rem}
+.tab[aria-selected=true]{background:#ffd23f;color:#15203b;border-color:#ffd23f;font-weight:600}
+#scn{min-height:2.3rem;max-width:min(32rem,100%);border:1px solid #4b5d8f;border-radius:6px;padding:.3rem .5rem;background:#24325a;color:#fff}
+#stick{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:.35rem .9rem;display:flex;flex-direction:column;gap:.25rem;box-shadow:0 2px 6px #0000000d}
+#player{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.pb{height:2.1rem;min-width:2.3rem;padding:0 .45rem;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;gap:.3rem;justify-content:center;font-size:.9rem}
+.pb:hover{background:var(--soft)}
+#playBtn{min-width:5.2rem;font-weight:600}
+.pb svg{width:1.15rem;height:1.15rem;fill:currentColor}
+.pb:disabled{opacity:.38;cursor:default}
+.sep{width:1px;height:1.6rem;background:var(--line);margin:0 .2rem}
+#stepNo{font-family:var(--mono);font-size:.85rem;color:var(--mut);margin-left:.3rem;white-space:nowrap}
+#speed{height:2.1rem;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:0 .3rem}
+#desc{border:1px solid var(--line);border-left:6px solid #4a78c8;border-radius:8px;padding:.35rem .6rem;min-height:2.3em;background:#e3ecfb;color:#1d3f7a}
+#desc.y{border-left-color:#e0b400;background:#fff3bd;color:#6a5000}
+#desc.g{border-left-color:#2fa35a;background:#d9f4e1;color:#145f35}
+#desc.u{border-left-color:#7a4fc4;background:#efe7fb;color:#45277a}
+.badge{display:inline-block;font-weight:700;margin-right:.45rem;white-space:nowrap}
+#scrubWrap{position:relative;flex:1 1 12rem;min-width:8rem;height:2.1rem;display:flex;align-items:center;margin:0 .3rem}
+#scrub{width:100%;margin:0;height:1.4rem;accent-color:#15203b;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,var(--split)) 16px minmax(0,1fr);padding:.7rem .9rem 0;align-items:start}
+.col{display:flex;flex-direction:column;gap:.7rem;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;min-width:0}
+.card h2{font-size:1rem;margin:0 0 .4rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.card h2 .sub{font-weight:400;font-size:.82rem;color:var(--mut)}
+#split{position:relative;align-self:stretch;cursor:col-resize;touch-action:none}
+#split::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
+#split .grip{position:sticky;top:45vh;margin-left:3px;width:10px;height:44px;border-radius:6px;background:#c5cbd8;display:block}
+#split:hover .grip,#split:focus-visible .grip{background:var(--acc)}
+.figbar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.45rem}
+.vbtn,.btn{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:.1rem .6rem;cursor:pointer;min-height:2rem;font-size:.88rem}
+.vbtn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grow{flex:1 1 auto}
+.lbl{font-size:.85rem;color:var(--mut)}
+.fig{position:relative;width:100%;aspect-ratio:16/10;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fig svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.fig.html{aspect-ratio:auto;min-height:18rem;overflow:auto;padding:.7rem}
+.fig canvas{width:100%;height:100%;display:block}
+#chartFig{aspect-ratio:16/7}
+.chead{display:flex;align-items:flex-start;gap:.5rem}.chead h2{flex:1 1 auto;margin-bottom:.4rem}
+.ctog{display:inline-flex;gap:.3rem;align-items:center;cursor:pointer;white-space:nowrap;padding-top:.1rem}
+#chartCard.off h2 .sub{display:none}#chartCard.off h2{margin:0}
+.wl{font-family:var(--mono)}
+#figDiag{aspect-ratio:1000/740!important}
+#calc{font-family:var(--mono);font-size:.9rem;overflow-x:auto}
+#calc .ln{white-space:normal;overflow-wrap:break-word;padding:.12rem 0}
+#calc .ln.y{background:var(--yel);border-radius:4px;padding:.12rem .35rem;margin:.1rem 0}
+#calc .ln.g{background:var(--grn);border-radius:4px;padding:.12rem .35rem;margin:.1rem 0}
+#calc .ln.u{background:#efe7fb;border-radius:4px;padding:.12rem .35rem;margin:.1rem 0}
+#calc .ln.h{font-family:var(--sans);font-weight:600;margin-top:.35rem}
+.note{font-family:var(--sans);color:var(--mut);font-size:.86rem;white-space:normal}
+.tip{font-family:var(--sans);font-size:.88rem;background:#fffbea;border:1px solid #ecd9a0;border-left:5px solid #e0b400;border-radius:8px;padding:.4rem .6rem;margin-top:.5rem;white-space:normal;line-height:1.5}
+.tip b.t{display:block;color:#6a5000;margin-bottom:.15rem}
+.tip ul{margin:.1rem 0 0;padding-left:1.1rem}.tip li{margin:.12rem 0}
+.tip.gn{background:#f1faf3;border-color:#b9dcc4;border-left-color:#2fa35a}.tip.gn b.t{color:#145f35}
+table.vt{border-collapse:collapse;font-size:.85rem;width:100%}
+.vt th,.vt td{border-bottom:1px solid var(--line);padding:.22rem .35rem;text-align:left;vertical-align:top}
+.vt td{font-family:var(--mono)}
+.vt th{font-weight:600;color:var(--mut);font-size:.82rem}
+.vt td.u{color:#9aa1ad}
+.vt td.ky{background:#fff8d6}
+.meq{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .45em;margin:.2em 0 .7em}
+.mbox{display:inline-flex;flex-direction:column;align-items:center;gap:.15em}
+.mname{font-family:var(--mono);font-size:.85em}
+.mat{border-collapse:collapse;border-left:.13em solid var(--ink);border-right:.13em solid var(--ink);border-radius:3px}
+.mat td{padding:.08em .4em;font-family:var(--mono);font-size:.84em;text-align:right;min-width:2.9em}
+.mat td.b{background:var(--cream)}
+.mat td.bl{border-left:1.5px dashed var(--creamS)}
+.mat td.bt{border-top:1.5px dashed var(--creamS)}
+.mat td.cut{color:#b8bdc8;text-decoration:line-through}
+.mat td.y{background:var(--yel)}
+.mat td.g{background:var(--grn)}
+.mat td.g.b{background:#cfe7b9}
+.shp{font-size:.74em;color:var(--mut);font-family:var(--mono)}
+.op{font-family:var(--mono);font-size:1.05em;padding:0 .1em}
+.mtitle{font-family:var(--sans);font-weight:600;font-size:.92rem;margin:.1rem 0 .3rem}
+.row{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;margin:.35rem 0}
+.row label{display:flex;gap:.3rem;align-items:center;font-size:.9rem;cursor:pointer}
+.row select,.row input[type=number]{border:1px solid var(--line);border-radius:6px;min-height:2rem;background:#fff;padding:0 .3rem}
+.row input[type=number]{width:6.5rem;font-family:var(--mono)}
+#legend{font-size:.8rem;color:var(--mut);border-top:1px dashed var(--line);padding:.55rem .9rem 1rem;line-height:1.7;margin:.6rem .9rem 0}
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:.25em;border:1px solid #0002}
+#help{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem}
+#help[hidden]{display:none}
+#help .box{background:var(--panel);max-width:46rem;max-height:86vh;overflow:auto;border-radius:12px;padding:1rem 1.2rem}
+#help h3{margin:.7rem 0 .2rem;font-size:1rem}
+#help p,#help li{font-size:.92rem;margin:.2rem 0}
+kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 .3rem;background:var(--soft);font-size:.82rem}
+.busy{opacity:.55}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#split{display:none}.col+.col{margin-top:.7rem}}
+@media(max-width:600px){:root{--fs:15px}.fig{aspect-ratio:1/1}#chartFig{aspect-ratio:16/8}}
+</style>
+</head>
+<body>
+<header>
+  <h1 title="ดู backpropagation ทีละขั้น และดูโครงข่ายเรียนรู้จากข้อมูล">Backpropagation Visualizer<small>วิชา 364 · สัปดาห์ 3</small></h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabA" data-g="A">A · Backward pass ทีละขั้น</button>
+    <button class="tab" role="tab" id="tabB" data-g="B">B · ฝึกโครงข่าย</button>
+  </div>
+  <select id="scn" aria-label="เลือกตัวอย่าง"></select>
+</header>
+
+<div id="stick">
+  <div id="player">
+    <button class="pb" id="firstBtn" title="ไปขั้นแรก (Home)" aria-label="ไปขั้นแรก"></button>
+    <button class="pb" id="backBtn" title="ย้อนหนึ่งขั้น (←)" aria-label="ย้อนหนึ่งขั้น"></button>
+    <button class="pb" id="playBtn" title="เล่น/หยุด (Space)" aria-label="เล่นหรือหยุด"></button>
+    <button class="pb" id="fwdBtn" title="ถัดไปหนึ่งขั้น (→)" aria-label="ถัดไปหนึ่งขั้น"></button>
+    <button class="pb" id="lastBtn" title="ไปขั้นสุดท้าย (End)" aria-label="ไปขั้นสุดท้าย"></button>
+    <span class="sep rbtn"></span>
+    <button class="pb rbtn" id="prevRBtn" title="ย้อนไปต้นรอบ / รอบก่อน (PageUp)" aria-label="ย้อนไปรอบก่อน">◀ รอบ</button>
+    <button class="pb rbtn" id="nextRBtn" title="ข้ามไปรอบถัดไป (PageDown)" aria-label="ข้ามไปรอบถัดไป">รอบ ▶</button>
+    <span class="sep"></span>
+    <select id="speed" aria-label="ความเร็ว" title="ความเร็วในการเล่น"></select>
+    <div id="scrubWrap" title="ลากเพื่อไปยังขั้นที่ต้องการ"><input type="range" id="scrub" min="0" max="0" step="1" value="0" aria-label="เลื่อนเพื่อไปยังขั้นที่ต้องการ"></div>
+    <span id="stepNo"></span>
+    <button class="pb" id="fsDown" title="ตัวอักษรเล็กลง" aria-label="ตัวอักษรเล็กลง">A−</button>
+    <button class="pb" id="fsUp" title="ตัวอักษรใหญ่ขึ้น" aria-label="ตัวอักษรใหญ่ขึ้น">A+</button>
+    <button class="pb" id="helpBtn" title="วิธีใช้">วิธีใช้</button>
+  </div>
+  <div id="desc" aria-live="polite"><span class="badge" id="badge"></span><span id="capText"></span></div>
+</div>
+
+<main>
+  <div class="col" id="left">
+    <section class="card">
+      <div class="figbar">
+        <span id="viewBtns">
+          <button class="vbtn" data-v="diag" aria-pressed="true">แผนภาพ neuron</button>
+          <button class="vbtn" data-v="mat" aria-pressed="false">เมทริกซ์</button>
+        </span>
+        <span id="planeBar" class="lbl" hidden></span>
+        <span class="grow"></span>
+        <label class="lbl" id="hidLinesLab" hidden style="display:inline-flex;gap:.3rem;align-items:center;cursor:pointer"><input type="checkbox" id="hidLines" checked> เส้น z = 0 ของ neuron ชั้นซ่อน</label>
+      </div>
+      <div id="figDiag" class="fig"></div>
+      <div id="figMat" class="fig html" hidden></div>
+      <div id="figPlane" class="fig" hidden><canvas id="cv" aria-label="ระนาบของข้อมูล ระบายสีตามค่า ŷ"></canvas></div>
+    </section>
+  </div>
+  <div id="split" role="separator" aria-orientation="vertical" aria-label="ปรับความกว้างซ้าย/ขวา" tabindex="0"><span class="grip"></span></div>
+  <div class="col" id="right">
+    <section class="card" id="chartCard" hidden>
+      <div class="chead"><h2 id="chartTitle"></h2><label class="lbl ctog"><input type="checkbox" id="showChart" checked> แสดงกราฟ</label></div>
+      <div id="chartFig" class="fig"><canvas id="ch" aria-label="กราฟ loss และ accuracy"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>การคำนวณในขั้นนี้ <span class="sub" id="calcSub"></span></h2>
+      <div id="calc"></div>
+    </section>
+    <section class="card" id="miniCard" hidden>
+      <h2>โครงข่ายตอนนี้ <span class="sub">ความหนาเส้น = |w| · สีฟ้า = บวก · สีส้ม = ลบ</span></h2>
+      <div id="figMini" class="fig" style="aspect-ratio:16/8"></div>
+    </section>
+    <section class="card" id="valCard">
+      <h2>ค่าในแต่ละชั้น <span class="sub">ช่องสีเหลือง = δ ที่รู้แล้ว</span></h2>
+      <div style="overflow-x:auto"><table class="vt" id="valTab"></table></div>
+    </section>
+    <section class="card" id="setA" hidden>
+      <h2>ตั้งค่ารอบการเรียนรู้</h2>
+      <div class="row">
+        <label>learning rate α <select id="aSel"></select></label>
+        <label>จำนวนรอบ (อัปเดตกี่ครั้ง) <select id="rSel"></select></label>
+      </div>
+      <div class="note">หนึ่งรอบ = forward → loss → backward → ปรับ W ครั้งหนึ่ง รอบถัดไปใช้น้ำหนักที่เพิ่งปรับ กราฟ loss จะเพิ่มจุดใหม่ทุกครั้งที่ forward ได้ loss ใหม่ ลองเพิ่ม α แล้วดูว่า loss ลดเร็วขึ้นหรือแกว่ง</div>
+    </section>
+    <section class="card" id="setB" hidden>
+      <h2>ตั้งค่าการฝึก</h2>
+      <div class="row">
+        <label>จำนวน neuron ชั้นซ่อน <select id="hSel"></select></label>
+        <label>learning rate α <select id="lrSel"></select></label>
+      </div>
+      <div class="row">
+        <label>จำนวน epoch <select id="epSel"></select></label>
+        <label title="ค่าเริ่มต้นการสุ่มน้ำหนัก (สุ่มสม่ำเสมอในช่วง −1 ถึง 1 แบบการบ้าน)">seed <input type="number" id="seedIn" value="12345" step="1"></label>
+        <button class="btn" id="trainBtn">ฝึกใหม่</button>
+      </div>
+      <div class="note" id="setNote"></div>
+    </section>
+  </div>
+</main>
+<div id="legend"></div>
+
+<div id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="box">
+    <h2 id="helpT" style="margin:0 0 .3rem">วิธีใช้</h2>
+    <h3>สองโหมด</h3>
+    <ul>
+      <li><b>A · Backward pass ทีละขั้น</b>: ข้อมูลหนึ่งตัวอย่าง คำนวณ forward ให้เห็นก่อน (สัปดาห์ 2) แล้วย้อนจาก output กลับไปทีละชั้นตามสไลด์หน้า 17–28 จากนั้นปรับ W แล้ววนรอบใหม่ (ค่าเริ่มต้น 10 รอบ ปุ่ม ◀ รอบ / รอบ ▶ หรือ PageUp / PageDown) ตัวเลขบนเส้นคือค่าน้ำหนักตลอดเวลา และกราฟด้านขวาแสดง loss กับ MAE (ทำนายห่างจากค่าจริงเฉลี่ยเท่าไร) ทุกครั้งที่อัปเดต มีสองตัวอย่าง: โครงข่าย 3-4-4-3 ของสไลด์ (output แบบเส้นตรง loss ½(ŷ − y)²) และโครงข่ายรูปแบบเดียวกับการบ้าน 3 (2 → 3 → 1, σ ทั้งสองชั้น, log loss)</li>
+      <li><b>B · ฝึกโครงข่าย</b>: โครงข่ายรูปแบบเดียวกับการบ้าน 3 ฝึกด้วย gradient descent ทั้งชุดข้อมูล (full batch) ดูเส้นแบ่งบนระนาบเปลี่ยนไปทีละ epoch พร้อมกราฟ loss และ accuracy ข้อมูลมีสามชุด: จุดในรูปข้าวหลามตัด (สร้างแบบเดียวกับการบ้าน 3 แต่ใช้รูปอื่น), เพนกวินจริง (Chinstrap หรือไม่) และรูปแบบ XOR สังเคราะห์</li>
+    </ul>
+    <h3>สีของขั้น (โหมด A)</h3>
+    <ul>
+      <li><span class="sw" style="background:#e3ecfb"></span>สีฟ้า: forward pass และค่า loss (ทบทวนสัปดาห์ 2)</li>
+      <li><span class="sw" style="background:#fff3bd"></span>สีเหลือง: ได้ δ = ∂J/∂z ของชั้นนั้น (error ที่ส่งย้อนกลับ)</li>
+      <li><span class="sw" style="background:#d9f4e1"></span>สีเขียว: ได้ gradient ∂J/∂W ของเมทริกซ์น้ำหนัก</li>
+      <li><span class="sw" style="background:#efe7fb"></span>สีม่วง: ปรับน้ำหนัก W ← W − α ∂J/∂W (gradient descent ข้อ 4)</li>
+    </ul>
+    <h3>การเขียน</h3>
+    <ul>
+      <li>แบบคอลัมน์ z = W a เหมือนสไลด์และการบ้าน 3: W มีขนาด (จำนวน neuron ของชั้นนี้ × จำนวนเข้า)</li>
+      <li>b อยู่ใน W เป็นคอลัมน์สุดท้าย (สีครีม) คูณกับ 1 ที่ต่อท้าย a (สี่เหลี่ยม 1 ในแผนภาพ)</li>
+      <li>ตอนส่ง δ ย้อนกลับใช้เฉพาะส่วน w ของ W เพราะค่าคงที่ 1 ไม่ได้มาจาก neuron ใด จึงไม่มี δ ให้ส่งต่อ</li>
+      <li>⊙ คือการคูณทีละช่อง (element-wise) เช่น (1, 2, 3) ⊙ (4, 5, 6) = (4, 10, 18)</li>
+    </ul>
+    <h3>δ คืออะไร (และไม่ใช่อะไร)</h3>
+    <ul>
+      <li>δ = ∂J/∂z คือ gradient ของ J เทียบกับ net input z ของ neuron มีหนึ่งค่าต่อหนึ่ง neuron เรียกได้ว่าเป็น "error ของ neuron"</li>
+      <li>δ ยังไม่ใช่ gradient ที่ใช้ปรับน้ำหนัก ที่ใช้ปรับคือ ∂J/∂W = δ aᵀ ขนาดก็ต่างกัน (δ เป็นเวกเตอร์ แต่ ∂J/∂W มีขนาดเท่ากับ W) จึงต้องคูณกับ aᵀ ก่อนเสมอ</li>
+      <li>δᵢ เป็นตัวคูณ (scale) ของ neuron i: gradient ของน้ำหนักทุกเส้นที่เข้า neuron i = δᵢ × ค่าที่เข้ามาตามเส้นนั้น เครื่องหมายของ δ บอกทิศ ส่วนขนาดบอกว่าจะปรับมากหรือน้อย ค่า a ตัวเดียวกันถูกคูณด้วย δ คนละค่าเมื่อส่งเข้า neuron คนละตัว</li>
+      <li>b คูณกับ 1 จึงได้ ∂J/∂b = δ พอดี (คอลัมน์สีครีมของ ∂J/∂W)</li>
+      <li>δ ถูกใช้สองทาง: คูณกับ aᵀ เป็น ∂J/∂W ของชั้นนั้น และส่งย้อนเป็น δ ของชั้นก่อนหน้า (Wᵀδ ⊙ σ′) จึงคำนวณครั้งเดียวแล้วใช้ซ้ำได้</li>
+      <li>δ ใกล้ 0 แปลว่าน้ำหนักที่เข้า neuron นั้นแทบไม่ถูกปรับ ทุกครั้งที่ย้อนผ่าน σ ค่าถูกคูณด้วย σ′ ≤ 0.25 จึงเล็กลงเรื่อย ๆ ในชั้นต้น (vanishing gradient สไลด์หน้า 29)</li>
+      <li>ในสไลด์ไม่ได้ตั้งชื่อ δ แต่ δ คือก้อนในวงเล็บของสูตรหน้า Punchline (หน้า 23): δ⁽⁴⁾ = (ŷ − y), δ⁽³⁾ = ก้อนในวงเล็บบรรทัดที่ 2, δ⁽²⁾ = ก้อนนอกสุดบรรทัดที่ 3</li>
+    </ul>
+    <h3>ปุ่มลัด</h3>
+    <p><kbd>←</kbd> <kbd>→</kbd> ทีละขั้น · <kbd>PageUp</kbd> <kbd>PageDown</kbd> ทีละรอบ (โหมด A) · <kbd>Space</kbd> เล่น/หยุด · <kbd>Home</kbd> <kbd>End</kbd> ขั้นแรก/สุดท้าย · <kbd>Esc</kbd> ปิดหน้านี้</p>
+    <p style="text-align:right;margin-top:.8rem"><button class="btn" id="helpClose">ปิด</button></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================ utilities */
+const $ = id => document.getElementById(id);
+const store = {get(k, d){try{const v = localStorage.getItem('bpv-' + k); return v === null ? d : v;}catch(e){return d;}},
+               set(k, v){try{localStorage.setItem('bpv-' + k, v);}catch(e){}}};
+const sig = z => 1 / (1 + Math.exp(-z));
+const SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','(':'⁽',')':'⁾','T':'ᵀ'};
+const SUB = {'i':'ᵢ','j':'ⱼ','0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+const sup = s => String(s).split('').map(c => SUP[c] || c).join('');
+const sub = s => String(s).split('').map(c => SUB[c] || c).join('');
+const L_ = n => sup('(' + n + ')');                 // ⁽ⁿ⁾
+function f(v, d = 3){ if(!isFinite(v)) return '—'; let s = v.toFixed(d); if(/^-0\.0*$/.test(s)) s = s.slice(1); return s.replace('-', '−'); }
+const fv = (v, d = 3) => '(' + v.map(x => f(x, d)).join(', ') + ')';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mulberry32(a){return function(){a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;};}
+const matVec = (W, v) => W.map(r => r.reduce((s, w, j) => s + w * v[j], 0));
+
+/* ============================================================ mode A scenarios */
+const SCN_A = {
+  'a-3443': {name:'โครงข่าย 3-4-4-3 ตามสไลด์ (regression · loss ½(ŷ − y)²)', sizes:[3,4,4,3], act:['sig','sig','lin'], loss:'mse',
+    bias:[true,true,true], alpha:0.5, x:[1.0,0.5,-0.8], y:[1.0,0.0,0.5],
+    W:[[[0.5,-0.3,0.8,0.1],[-0.6,0.9,0.2,-0.2],[0.3,0.4,-0.7,0.3],[0.7,-0.5,0.1,-0.1]],
+       [[0.4,-0.6,0.5,0.2,0.1],[-0.3,0.8,-0.2,0.6,-0.2],[0.7,0.1,0.3,-0.5,0.0],[-0.2,0.5,0.6,0.4,0.2]],
+       [[0.6,-0.4,0.3,0.5,0.1],[-0.5,0.7,0.2,-0.3,0.0],[0.2,0.3,-0.6,0.4,-0.1]]],
+    note:'โครงข่ายเดียวกับสไลด์หน้า 5–27: ชั้นซ่อน σ สองชั้น output เป็นเส้นตรง (a⁽⁴⁾ = z⁽⁴⁾) และ J = ½(ŷ − y)² แบบตัวอย่าง regression ในสไลด์หน้า 18 ค่าน้ำหนักเป็นตัวเลขตัวอย่างหนึ่งตำแหน่งทศนิยม'},
+  'a-hw': {name:'โครงข่ายแบบการบ้าน 3 (2 → 3 → 1 · σ ทั้งสองชั้น · log loss)', sizes:[2,3,1], act:['sig','sig'], loss:'log',
+    bias:[true,false], alpha:1, x:[0.3,-0.6], y:[1],
+    W:[[[0.8,-0.5,0.2],[-0.4,0.9,-0.1],[0.6,0.3,-0.3]], [[0.7,-0.6,0.5]]],
+    note:'รูปแบบเดียวกับการบ้าน 3: x มีสองค่าและต่อ 1 สำหรับ bias, W⁽¹⁾ (W_1) ขนาด 3×3, W⁽²⁾ (W_2) ขนาด 1×3 ไม่มี bias ที่ output, σ ทั้งสองชั้น, log loss ในการบ้านใช้ค่าเฉลี่ยของทุกตัวอย่าง ที่นี่ดูตัวอย่างเดียว'}
+};
+
+function computeA(sc){
+  const L = sc.sizes.length - 1, a = [sc.x.slice()], z = [null], ain = [];
+  for(let l = 0; l < L; l++){
+    ain[l] = sc.bias[l] ? a[l].concat([1]) : a[l].slice();
+    z[l + 1] = matVec(sc.W[l], ain[l]);
+    a[l + 1] = z[l + 1].map(v => sc.act[l] === 'sig' ? sig(v) : v);
+  }
+  const yh = a[L], y = sc.y;
+  const lossOf = p => sc.loss === 'mse' ? 0.5 * p.reduce((s, v, i) => s + (v - y[i]) ** 2, 0)
+                                        : -y.reduce((s, yi, i) => s + yi * Math.log(p[i]) + (1 - yi) * Math.log(1 - p[i]), 0);
+  const J = lossOf(yh);
+  const delta = []; delta[L] = yh.map((v, i) => v - y[i]);
+  const G = [], back = [], dsig = [];
+  for(let l = L - 1; l >= 0; l--){
+    G[l] = delta[l + 1].map(d => ain[l].map(v => d * v));
+    if(l > 0){
+      const n = sc.sizes[l];
+      back[l] = Array.from({length:n}, (_, j) => sc.W[l].reduce((s, row, i) => s + row[j] * delta[l + 1][i], 0));
+      dsig[l] = a[l].map(v => sc.act[l - 1] === 'sig' ? v * (1 - v) : 1);
+      delta[l] = back[l].map((v, j) => v * dsig[l][j]);
+    }
+  }
+  const Wn = sc.W.map((W, l) => W.map((r, i) => r.map((w, j) => w - sc.alpha * G[l][i][j])));
+  let an = sc.x.slice();
+  for(let l = 0; l < L; l++){ const ai = sc.bias[l] ? an.concat([1]) : an; an = matVec(Wn[l], ai).map(v => sc.act[l] === 'sig' ? sig(v) : v); }
+  return {L, a, z, ain, J, delta, G, back, dsig, Wn, Jn:lossOf(an), yhn:an};
+}
+
+function stepsA(sc, R){
+  const L = sc.sizes.length - 1, st = [{t:'start', c:'n', r:0}];
+  S.rStart = [];
+  for(let r = 0; r < R; r++){
+    S.rStart.push(st.length);
+    for(let l = 1; l <= L; l++) st.push({t:'fwd', l, c:'n', r});
+    st.push({t:'loss', c:'n', r});
+    st.push({t:'dout', l:L, c:'y', r});
+    for(let l = L - 1; l >= 0; l--){
+      st.push({t:'grad', l, c:'g', r});
+      if(l > 0) st.push({t:'dhid', l, c:'y', r});
+    }
+    st.push({t:'upd', c:'u', r});
+  }
+  return st;
+}
+function knownA(k){            // what is known after step k (within its round)
+  const K = {fwd:0, loss:false, delta:new Set(), grad:new Set(), upd:false};
+  const r = S.steps[k].r, i0 = r === 0 ? 0 : S.rStart[r];
+  for(let i = i0; i <= k; i++){
+    const s = S.steps[i];
+    if(s.t === 'fwd') K.fwd = s.l;
+    if(s.t === 'loss') K.loss = true;
+    if(s.t === 'dout' || s.t === 'dhid') K.delta.add(s.l);
+    if(s.t === 'grad') K.grad.add(s.l);
+    if(s.t === 'upd') K.upd = true;
+  }
+  return K;
+}
+
+/* ============================================================ mode B data + training */
+const PENG_RAW = '39.1,18.7,0;39.5,17.4,0;40.3,18,0;36.7,19.3,0;39.3,20.6,0;38.9,17.8,0;39.2,19.6,0;34.1,18.1,0;42,20.2,0;37.8,17.1,0;37.8,17.3,0;41.1,17.6,0;38.6,21.2,0;34.6,21.1,0;36.6,17.8,0;38.7,19,0;42.5,20.7,0;34.4,18.4,0;46,21.5,0;37.8,18.3,0;37.7,18.7,0;35.9,19.2,0;38.2,18.1,0;38.8,17.2,0;35.3,18.9,0;40.6,18.6,0;40.5,17.9,0;37.9,18.6,0;40.5,18.9,0;39.5,16.7,0;37.2,18.1,0;39.5,17.8,0;40.9,18.9,0;36.4,17,0;39.2,21.1,0;38.8,20,0;42.2,18.5,0;37.6,19.3,0;39.8,19.1,0;36.5,18,0;40.8,18.4,0;36,18.5,0;44.1,19.7,0;37,16.9,0;39.6,18.8,0;41.1,19,0;37.5,18.9,0;36,17.9,0;42.3,21.2,0;39.6,17.7,0;40.1,18.9,0;35,17.9,0;42,19.5,0;34.5,18.1,0;41.4,18.6,0;39,17.5,0;40.6,18.8,0;36.5,16.6,0;37.6,19.1,0;35.7,16.9,0;41.3,21.1,0;37.6,17,0;41.1,18.2,0;36.4,17.1,0;41.6,18,0;35.5,16.2,0;41.1,19.1,0;35.9,16.6,0;41.8,19.4,0;33.5,19,0;39.7,18.4,0;39.6,17.2,0;45.8,18.9,0;35.5,17.5,0;42.8,18.5,0;40.9,16.8,0;37.2,19.4,0;36.2,16.1,0;42.1,19.1,0;34.6,17.2,0;42.9,17.6,0;36.7,18.8,0;35.1,19.4,0;37.3,17.8,0;41.3,20.3,0;36.3,19.5,0;36.9,18.6,0;38.3,19.2,0;38.9,18.8,0;35.7,18,0;41.1,18.1,0;34,17.1,0;39.6,18.1,0;36.2,17.3,0;40.8,18.9,0;38.1,18.6,0;40.3,18.5,0;33.1,16.1,0;43.2,18.5,0;35,17.9,0;41,20,0;37.7,16,0;37.8,20,0;37.9,18.6,0;39.7,18.9,0;38.6,17.2,0;38.2,20,0;38.1,17,0;43.2,19,0;38.1,16.5,0;45.6,20.3,0;39.7,17.7,0;42.2,19.5,0;39.6,20.7,0;42.7,18.3,0;38.6,17,0;37.3,20.5,0;35.7,17,0;41.1,18.6,0;36.2,17.2,0;37.7,19.8,0;40.2,17,0;41.4,18.5,0;35.2,15.9,0;40.6,19,0;38.8,17.6,0;41.5,18.3,0;39,17.1,0;44.1,18,0;38.5,17.9,0;43.1,19.2,0;36.8,18.5,0;37.5,18.5,0;38.1,17.6,0;41.1,17.5,0;35.6,17.5,0;40.2,20.1,0;37,16.5,0;39.7,17.9,0;40.2,17.1,0;40.6,17.2,0;32.1,15.5,0;40.7,17,0;37.3,16.8,0;39,18.7,0;39.2,18.6,0;36.6,18.4,0;36,17.8,0;37.8,18.1,0;36,17.1,0;41.5,18.5,0;46.1,13.2,1;50,16.3,1;48.7,14.1,1;50,15.2,1;47.6,14.5,1;46.5,13.5,1;45.4,14.6,1;46.7,15.3,1;43.3,13.4,1;46.8,15.4,1;40.9,13.7,1;49,16.1,1;45.5,13.7,1;48.4,14.6,1;45.8,14.6,1;49.3,15.7,1;42,13.5,1;49.2,15.2,1;46.2,14.5,1;48.7,15.1,1;50.2,14.3,1;45.1,14.5,1;46.5,14.5,1;46.3,15.8,1;42.9,13.1,1;46.1,15.1,1;44.5,14.3,1;47.8,15,1;48.2,14.3,1;50,15.3,1;47.3,15.3,1;42.8,14.2,1;45.1,14.5,1;59.6,17,1;49.1,14.8,1;48.4,16.3,1;42.6,13.7,1;44.4,17.3,1;44,13.6,1;48.7,15.7,1;42.7,13.7,1;49.6,16,1;45.3,13.7,1;49.6,15,1;50.5,15.9,1;43.6,13.9,1;45.5,13.9,1;50.5,15.9,1;44.9,13.3,1;45.2,15.8,1;46.6,14.2,1;48.5,14.1,1;45.1,14.4,1;50.1,15,1;46.5,14.4,1;45,15.4,1;43.8,13.9,1;45.5,15,1;43.2,14.5,1;50.4,15.3,1;45.3,13.8,1;46.2,14.9,1;45.7,13.9,1;54.3,15.7,1;45.8,14.2,1;49.8,16.8,1;46.2,14.4,1;49.5,16.2,1;43.5,14.2,1;50.7,15,1;47.7,15,1;46.4,15.6,1;48.2,15.6,1;46.5,14.8,1;46.4,15,1;48.6,16,1;47.5,14.2,1;51.1,16.3,1;45.2,13.8,1;45.2,16.4,1;49.1,14.5,1;52.5,15.6,1;47.4,14.6,1;50,15.9,1;44.9,13.8,1;50.8,17.3,1;43.4,14.4,1;51.3,14.2,1;47.5,14,1;52.1,17,1;47.5,15,1;52.2,17.1,1;45.5,14.5,1;49.5,16.1,1;44.5,14.7,1;50.8,15.7,1;49.4,15.8,1;46.9,14.6,1;48.4,14.4,1;51.1,16.5,1;48.5,15,1;55.9,17,1;47.2,15.5,1;49.1,15,1;47.3,13.8,1;46.8,16.1,1;41.7,14.7,1;53.4,15.8,1;43.3,14,1;48.1,15.1,1;50.5,15.2,1;49.8,15.9,1;43.5,15.2,1;51.5,16.3,1;46.2,14.1,1;55.1,16,1;44.5,15.7,1;48.8,16.2,1;47.2,13.7,1;46.8,14.3,1;50.4,15.7,1;45.2,14.8,1;49.9,16.1,1;46.5,17.9,2;50,19.5,2;51.3,19.2,2;45.4,18.7,2;52.7,19.8,2;45.2,17.8,2;46.1,18.2,2;51.3,18.2,2;46,18.9,2;51.3,19.9,2;46.6,17.8,2;51.7,20.3,2;47,17.3,2;52,18.1,2;45.9,17.1,2;50.5,19.6,2;50.3,20,2;58,17.8,2;46.4,18.6,2;49.2,18.2,2;42.4,17.3,2;48.5,17.5,2;43.2,16.6,2;50.6,19.4,2;46.7,17.9,2;52,19,2;50.5,18.4,2;49.5,19,2;46.4,17.8,2;52.8,20,2;40.9,16.6,2;54.2,20.8,2;42.5,16.7,2;51,18.8,2;49.7,18.6,2;47.5,16.8,2;47.6,18.3,2;52,20.7,2;46.9,16.6,2;53.5,19.9,2;49,19.5,2;46.2,17.5,2;50.9,19.1,2;45.5,17,2;50.9,17.9,2;50.8,18.5,2;50.1,17.9,2;49,19.6,2;51.5,18.7,2;49.8,17.3,2;48.1,16.4,2;51.4,19,2;45.7,17.3,2;50.7,19.7,2;42.5,17.3,2;52.2,18.8,2;45.2,16.6,2;49.3,19.9,2;50.2,18.8,2;45.6,19.4,2;51.9,19.5,2;46.8,16.5,2;45.7,17,2;55.8,19.8,2;43.5,18.1,2;49.6,18.2,2;50.8,19,2;50.2,18.7,2';
+const PENG = PENG_RAW.split(';').map(r => r.split(',').map(Number));
+const PENG_MU = [43.9, 17.2], PENG_SD = [5.45, 1.97];
+const SPN = ['Adelie', 'Gentoo', 'Chinstrap'];
+function diamondData(){ const r = mulberry32(3), P = []; while(P.length < 1000){ const x1 = r() * 2 - 1, x2 = r() * 2 - 1; P.push([x1, x2, Math.abs(x1) + Math.abs(x2) < 0.75 ? 1 : 0]); } return P; }
+function xorData(){ const r = mulberry32(7), P = []; while(P.length < 400){ const x1 = r() * 2 - 1, x2 = r() * 2 - 1; P.push([x1, x2, x1 * x2 > 0 ? 1 : 0]); } return P; }
+const SCN_B = {
+  'b-diamond': {name:'ข้อมูลสังเคราะห์แบบการบ้าน 3 · จุดอยู่ในรูปข้าวหลามตัดหรือไม่ (1,000 จุด)', h:4, lr:3, ep:3000,
+    pts:() => diamondData().map(p => ({raw:[p[0], p[1]], z:[p[0], p[1]], y:p[2], sp:-1})),
+    ax:{x0:-1.1, x1:1.1, y0:-1.1, y1:1.1, xl:'x₁', yl:'x₂'},
+    toZ:(u, v) => [u, v], fromZ:(a, b) => [a, b], cls:['นอกรูป (0)', 'ในรูป (1)'],
+    truth:[[0.75, 0], [0, 0.75], [-0.75, 0], [0, -0.75]],
+    note:'สร้างแบบเดียวกับการบ้าน 3 แต่ใช้รูปอื่น: x₁, x₂ สุ่มสม่ำเสมอในช่วง −1 ถึง 1 และ y = 1 เมื่อ |x₁| + |x₂| < 0.75 (ในรูปข้าวหลามตัด 30.4% ของจุด) เส้นจุดสีเทาบนระนาบคือขอบรูปจริง ข้าวหลามตัดมีด้านตรงสี่ด้าน neuron ชั้นซ่อนแต่ละตัวทำหน้าที่เป็นขอบหนึ่งด้าน (ดูเส้นประสีม่วง) ลองเทียบ 0, 3, 4 และ 8 neuron และถ้าเปลี่ยน α เป็น 5 จะเห็น loss พุ่งขึ้นชั่วครู่ราว epoch 825–830 (ก้าวใหญ่เกินไป) ก่อนกลับมาลดลง'},
+  'b-peng': {name:'ข้อมูลจริง · เพนกวิน: เป็นพันธุ์ Chinstrap หรือไม่ (ความยาวและความลึกจะงอยปาก)', h:3, lr:3, ep:2000,
+    pts:() => PENG.map(p => ({raw:[p[0], p[1]], z:[(p[0] - PENG_MU[0]) / PENG_SD[0], (p[1] - PENG_MU[1]) / PENG_SD[1]], y:p[2] === 2 ? 1 : 0, sp:p[2]})),
+    ax:{x0:30, x1:62, y0:12.5, y1:22, xl:'ความยาวจะงอยปาก (mm)', yl:'ความลึกจะงอยปาก (mm)'},
+    toZ:(u, v) => [(u - PENG_MU[0]) / PENG_SD[0], (v - PENG_MU[1]) / PENG_SD[1]],
+    fromZ:(a, b) => [a * PENG_SD[0] + PENG_MU[0], b * PENG_SD[1] + PENG_MU[1]],
+    cls:['ไม่ใช่ Chinstrap', 'Chinstrap'],
+    note:'Palmer Penguins 342 ตัว (Adelie 151, Gentoo 123, Chinstrap 68) ใช้สองลักษณะ ปรับสเกลก่อนฝึกด้วย x = (ค่าดิบ − μ) / σ, μ = (43.9, 17.2), σ = (5.45, 1.97) mm แกนของระนาบแสดงหน่วย mm ตามข้อมูลดิบ ถ้าเดาว่า "ไม่ใช่ Chinstrap" ทุกตัวจะถูก 80.1% เส้นตรงเส้นเดียว (0 neuron ชั้นซ่อน) ได้ราว 88% เพราะ Chinstrap อยู่ที่มุมหนึ่งของระนาบ'},
+  'b-xor': {name:'ข้อมูลสังเคราะห์ · รูปแบบ XOR (400 จุด)', h:4, lr:10, ep:2000,
+    pts:() => xorData().map(p => ({raw:[p[0], p[1]], z:[p[0], p[1]], y:p[2], sp:-1})),
+    ax:{x0:-1.2, x1:1.2, y0:-1.2, y1:1.2, xl:'x₁', yl:'x₂'},
+    toZ:(u, v) => [u, v], fromZ:(a, b) => [a, b], cls:['คลาส 0', 'คลาส 1'],
+    note:'จุดสุ่มสม่ำเสมอในช่วง −1 ถึง 1 คลาส 1 เมื่อ x₁ และ x₂ มีเครื่องหมายเดียวกัน (ควอดรันต์ที่ 1 และ 3) เหมือนตัวอย่าง XOR ในสัปดาห์ 2 เส้นตรงเส้นเดียวแยกไม่ได้ ลองลดเหลือ 2–3 neuron แล้วดูว่าการฝึกค้างที่ accuracy ต่ำกว่า'}
+};
+
+function trainB(pts, h, lr, E, seed){
+  const n = pts.length, r = mulberry32(seed);
+  const X = pts.map(p => [p.z[0], p.z[1], 1]), Y = pts.map(p => p.y);
+  let W1 = h ? Array.from({length:h}, () => [0,0,0].map(() => r() * 2 - 1)) : null;
+  let W2 = [Array.from({length:h || 3}, () => r() * 2 - 1)];
+  const H = {W1:[], W2:[], J:[], acc:[], G1:[], G2:[], n};
+  for(let e = 0; e <= E; e++){
+    let J = 0, ok = 0;
+    const G2 = new Array(h || 3).fill(0), G1 = h ? Array.from({length:h}, () => [0,0,0]) : null;
+    for(let k = 0; k < n; k++){
+      const x = X[k], a = h ? W1.map(w => sig(w[0] * x[0] + w[1] * x[1] + w[2])) : x;
+      let zo = 0; for(let i = 0; i < a.length; i++) zo += W2[0][i] * a[i];
+      const p = sig(zo), y = Y[k], pc = Math.min(Math.max(p, 1e-16), 1 - 1e-16);
+      J -= y * Math.log(pc) + (1 - y) * Math.log(1 - pc);
+      if((p > 0.5 ? 1 : 0) === y) ok++;
+      const d = p - y;
+      for(let i = 0; i < a.length; i++) G2[i] += d * a[i];
+      if(h) for(let i = 0; i < h; i++){ const di = W2[0][i] * d * a[i] * (1 - a[i]); G1[i][0] += di * x[0]; G1[i][1] += di * x[1]; G1[i][2] += di; }
+    }
+    for(let i = 0; i < G2.length; i++) G2[i] /= n;
+    if(h) for(const g of G1) for(let j = 0; j < 3; j++) g[j] /= n;
+    H.W1.push(h ? W1.map(w => w.slice()) : null); H.W2.push([W2[0].slice()]);
+    H.J.push(J / n); H.acc.push(ok / n); H.G1.push(G1); H.G2.push([G2]);
+    if(e < E){ W2 = [W2[0].map((w, i) => w - lr * G2[i])]; if(h) W1 = W1.map((w, i) => w.map((v, j) => v - lr * G1[i][j])); }
+  }
+  return H;
+}
+function predB(W1, W2, z){ const a = W1 ? W1.map(w => sig(w[0] * z[0] + w[1] * z[1] + w[2])) : [z[0], z[1], 1]; let s = 0; for(let i = 0; i < a.length; i++) s += W2[0][i] * a[i]; return sig(s); }
+
+/* ============================================================ state */
+const S = {mode:'A', scnA:'a-3443', scnB:'b-diamond', view:store.get('view', 'diag'), k:0, steps:[], playing:false, timer:null,
+           fs:+store.get('fs', 16), speedA:+store.get('spdA', 2), speedB:+store.get('spdB', 3), hid:store.get('hid', '1') === '1', chart:store.get('chart', '1') === '1'};
+const SPEED_A = [{l:'ช้ามาก', ms:3200}, {l:'ช้า', ms:2200}, {l:'ปกติ', ms:1500}, {l:'เร็ว', ms:900}, {l:'เร็วมาก', ms:450}];
+const SPEED_B = [{l:'1 epoch/ขั้น', n:1}, {l:'5 epoch/ขั้น', n:5}, {l:'10 epoch/ขั้น', n:10}, {l:'20 epoch/ขั้น', n:20}, {l:'50 epoch/ขั้น', n:50}];
+const H_OPTS = [0, 2, 3, 4, 6, 8], LR_OPTS = [0.3, 1, 3, 5, 10], EP_OPTS = [500, 1000, 2000, 3000, 5000];
+let A = null, B = null, SC = null;   // A = results of the current round, SC = scenario with that round's weights
+const A_OPTS = [0.1, 0.5, 1, 2, 5], R_OPTS = [5, 10, 20];
+
+/* ============================================================ mode A rendering */
+function layerName(l, sc){ const L = sc.sizes.length - 1; return l === 0 ? 'ชั้น input' : l === L ? 'ชั้น output' : 'ชั้นซ่อน ' + (sc.act.length === 2 ? '' : l); }
+function capA(s, sc){
+  const [b, t] = capA0(s, sc), nR = S.R.length;
+  return [b, (s.t === 'start' ? '' : 'รอบ ' + (s.r + 1) + '/' + nR + ' · ') + t];
+}
+function capA0(s, sc){
+  const L = sc.sizes.length - 1, T = sc.loss === 'mse' ? '½(ŷ − y)²' : 'log loss';
+  if(s.t === 'fwd' && s.l === 1 && s.r > 0) return ['▶ Forward ชั้น 2', 'ใช้น้ำหนักที่เพิ่งปรับในรอบก่อน คำนวณ forward ใหม่ทั้งหมด แล้วดูว่า loss ลดลงหรือไม่ (ตัวเลขบนเส้นคือ W ชุดใหม่)'];
+  switch(s.t){
+    case 'start': return ['● เริ่ม', 'ข้อมูลหนึ่งตัวอย่าง x = ' + fv(sc.x, 1) + ' ค่าจริง y = ' + fv(sc.y, 1) + ' ตัวเลขบนเส้นคือน้ำหนักเริ่มต้น แต่ละรอบ: forward (ทบทวนสัปดาห์ 2) → loss → ย้อนกลับหา ∂J/∂W → ปรับ W แล้วรอบถัดไป forward ใหม่ด้วย W ที่ปรับแล้ว ทั้งหมด ' + S.R.length + ' รอบ'];
+    case 'fwd': return ['▶ Forward ชั้น ' + (s.l + 1), 'z' + L_(s.l + 1) + ' = W' + L_(s.l) + ' a' + L_(s.l) + (sc.bias[s.l - 1] ? ' (ต่อ 1 สำหรับ b)' : '') + ' แล้ว a' + L_(s.l + 1) + ' = ' + (sc.act[s.l - 1] === 'sig' ? 'σ(z)' : 'z (output เส้นตรง)') + (s.l === L ? ' นี่คือค่าทำนาย ŷ' : '')];
+    case 'loss': return ['▶ คำนวณ loss', 'เทียบ ŷ กับค่าจริง y ด้วย ' + T + ' ได้ J = ' + f(A.J, 4) + ' (gradient descent ข้อ 2) ต่อไปจะหา ∂J/∂W ของทุกเมทริกซ์โดยย้อนจาก output'];
+    case 'dout': return ['▷ δ' + L_(L + 1) + ' ของชั้น output', sc.loss === 'mse'
+        ? 'δ = ∂J/∂z' + L_(L + 1) + ' = ∂J/∂a · ∂a/∂z = (a' + L_(L + 1) + ' − y) · 1 = ŷ − y (สไลด์หน้า 18: ∂J/∂a⁽⁴⁾ = a⁽⁴⁾ − y และ ∂a⁽⁴⁾/∂z⁽⁴⁾ = 1)'
+        : 'δ = ∂J/∂z = ŷ − y เมื่อ output เป็น σ และใช้ log loss ตัว σ′ ตัดกับตัวส่วนของ log loss พอดี จึงได้ผลเหมือนกรณี ½(ŷ − y)² กับ output เส้นตรง'];
+    case 'grad': return ['✔ ∂J/∂W' + L_(s.l + 1), '∂J/∂W' + L_(s.l + 1) + ' = δ' + L_(s.l + 2) + ' a' + L_(s.l + 1) + 'ᵀ' + (sc.bias[s.l] ? ' โดย a ต่อ 1 ไว้ (คอลัมน์สุดท้ายสีครีม = gradient ของ b)' : '') + ' ผลมีขนาดเท่ากับ W' + L_(s.l + 1) + ' (สไลด์หน้า 19 และ 22)'];
+    case 'dhid': return ['▷ δ' + L_(s.l + 1) + ' ของชั้นซ่อน', 'ส่ง δ' + L_(s.l + 2) + ' ย้อนผ่าน W' + L_(s.l + 1) + 'ᵀ (เฉพาะส่วน w) แล้วคูณทีละช่อง ⊙ กับ σ′(z' + L_(s.l + 1) + ') = a(1 − a) ของ neuron แต่ละตัว (สไลด์หน้า 21–22)'];
+    case 'upd': return ['◆ ปรับน้ำหนัก', 'W ← W − α ∂J/∂W ด้วย α = ' + sc.alpha + ' (gradient descent ข้อ 4) ตัวเลขบนเส้นเปลี่ยนเป็นค่าใหม่ (สีม่วง ▲ เพิ่ม ▼ ลด) loss ของตัวอย่างนี้ ' + (A.Jn < A.J ? 'ลดจาก ' : 'เพิ่มจาก ') + f(A.J, 4) + ' เป็น ' + f(A.Jn, 4)];
+  }
+}
+function nodeGeo(sc){
+  const L = sc.sizes.length - 1, cols = L + 2, Wd = 1000, Hd = 740;
+  const xs = Array.from({length:cols}, (_, c) => c <= L ? 80 + c * (Wd - 250) / L : Wd - 70);   // y column kept close to the right edge: more room for weight labels
+  const mx = Math.max(...sc.sizes) + 1, gap = Math.min(130, (Hd - 130) / mx);
+  const P = sc.sizes.map((n, l) => Array.from({length:n}, (_, i) => [xs[l], Hd / 2 + (i - (n - 1) / 2) * gap - (sc.bias[l] ? gap / 2 : 0)]));
+  const B = sc.sizes.map((n, l) => sc.bias[l] ? [xs[l], P[l][n - 1][1] + gap] : null);
+  const Yc = sc.y.map((_, i) => [xs[L + 1], P[L][i][1]]);
+  return {P, B, Yc, r:Math.min(32, gap * 0.36), gap};
+}
+function diagramA(){
+  const sc = SC, s = S.steps[S.k], K = knownA(S.k), L = sc.sizes.length - 1, g = nodeGeo(sc), r = g.r;
+  let o = `<svg viewBox="0 0 1000 740" role="img" aria-label="แผนภาพโครงข่าย">`;
+  // edges
+  for(let l = 0; l < L; l++){
+    const curF = s.t === 'fwd' && s.l === l + 1, curD = s.t === 'dhid' && s.l === l, curG = s.t === 'grad' && s.l === l, done = K.grad.has(l);
+    let gmax = 1e-9; if(done || curG) A.G[l].forEach(row => row.forEach(v => gmax = Math.max(gmax, Math.abs(v))));
+    const src = g.P[l].concat(sc.bias[l] ? [g.B[l]] : []);
+    for(let i = 0; i < sc.sizes[l + 1]; i++) src.forEach((p, j) => {
+      const q = g.P[l + 1][i], isB = sc.bias[l] && j === src.length - 1;
+      let col = '#c9cfdb', w = 1.2, op = 1, dash = isB ? '5 4' : '';
+      if(curF){ col = '#4a78c8'; w = 2; }
+      if(curD && !isB){ col = '#d9a800'; w = 2.2; }
+      if(curD && isB){ op = .25; }
+      if((curG || done) && !curD){ const m = Math.abs(A.G[l][i][j]) / gmax; col = curG ? '#2f8a4a' : '#7fc495'; w = 1 + 5 * m; }
+      o += `<line x1="${p[0] + (isB ? 14 : r)}" y1="${p[1]}" x2="${q[0] - r}" y2="${q[1]}" stroke="${col}" stroke-width="${w.toFixed(2)}" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+    });
+  }
+  for(let i = 0; i < sc.y.length; i++){ const p = g.P[L][i], q = g.Yc[i]; o += `<line x1="${p[0] + r}" y1="${p[1]}" x2="${q[0] - r}" y2="${q[1]}" stroke="#c9cfdb" stroke-width="1.2" stroke-dasharray="3 4"/>`; }
+  // W labels
+  for(let l = 0; l < L; l++){
+    const xm = (g.P[l][0][0] + g.P[l + 1][0][0]) / 2, gl = K.grad.has(l);
+    o += `<text x="${xm}" y="34" text-anchor="middle" font-size="22" font-family="var(--mono)" fill="${gl ? '#2f8a4a' : '#1f3b73'}">${gl ? '∂J/∂W' + L_(l + 1) : 'W' + L_(l + 1)}</text>`;
+  }
+  // weight labels on every edge (greedy placement so they do not overlap)
+  const sparse = sc.sizes.reduce((a, b) => a + b, 0) > 9;   // big net: label every other edge (checkerboard) so the idea shows without clutter
+  const fs = 18, boxes = [], labs = [];
+  g.P.forEach(col => col.forEach(([cx, cy]) => boxes.push([cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2])));
+  g.B.forEach(b => { if(b) boxes.push([b[0] - 16, b[1] - 16, b[0] + 16, b[1] + 16]); });
+  g.P.forEach((col, l) => { if(l) col.forEach(([cx, cy]) => boxes.push([cx - 47, cy + r + 2, cx + 47, cy + r + 28])); });   // room for δ tags
+  const T = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.46, 0.54, 0.38, 0.62, 0.3, 0.7, 0.2, 0.8, 0.14, 0.86];
+  for(let l = 0; l < L; l++){
+    const src = g.P[l].concat(sc.bias[l] ? [g.B[l]] : []);
+    for(let i = 0; i < sc.sizes[l + 1]; i++) src.forEach((p, j) => {
+      if(sparse && j !== (i + l) % src.length) return;   // one labelled edge into each neuron, rotating the source
+      const q = g.P[l + 1][i], isB = sc.bias[l] && j === src.length - 1;
+      const x1 = p[0] + (isB ? 14 : r), y1 = p[1], x2 = q[0] - r, y2 = q[1];
+      const w0 = sc.W[l][i][j], w1 = A.Wn[l][i][j], up = K.upd;
+      const txt = f(up ? w1 : w0, 2) + (up ? (w1 > w0 + 5e-4 ? '▲' : w1 < w0 - 5e-4 ? '▼' : '') : '');
+      const bw = txt.length * fs * 0.6 + 6, bh = fs + 4;
+      let best = null, bestOv = Infinity;
+      for(const t of T){
+        const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t, bb = [cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2];
+        let ov = 0; for(const o of boxes){ const dx = Math.min(bb[2], o[2]) - Math.max(bb[0], o[0]), dy = Math.min(bb[3], o[3]) - Math.max(bb[1], o[1]); if(dx > 0 && dy > 0) ov += dx * dy; }
+        if(ov < bestOv){ bestOv = ov; best = [cx, cy, bb]; if(ov === 0) break; }
+      }
+      boxes.push(best[2]);
+      const cur = (s.t === 'fwd' && s.l === l + 1) || (s.t === 'dhid' && s.l === l) || (s.t === 'grad' && s.l === l);
+      labs.push(`<rect x="${best[2][0].toFixed(1)}" y="${best[2][1].toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="3" fill="${isB ? '#fdf6e6' : '#ffffff'}" opacity=".9" stroke="${up ? '#7a4fc4' : cur ? '#8aa3cf' : '#e1e5ec'}" stroke-width="${up || cur ? 1.1 : .8}"/><text class="wl" x="${best[0].toFixed(1)}" y="${(best[1] + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" fill="${up ? '#5b2fa8' : isB ? '#6b5420' : '#1f2430'}">${txt}</text>`);
+    });
+  }
+  const labSVG = labs.join('') + (sparse ? `<text x="20" y="728" font-size="15" fill="#5b6475">แสดงค่าน้ำหนักเพียงเส้นเดียวต่อ neuron เพื่อไม่ให้รก (ทุกเส้นมีค่าของตัวเอง ดูครบได้ที่ปุ่ม "เมทริกซ์")</text>` : '');
+  // bias squares
+  for(let l = 0; l < L; l++) if(sc.bias[l]){ const b = g.B[l]; o += `<rect x="${b[0] - 14}" y="${b[1] - 14}" width="28" height="28" rx="4" fill="#fbf0d9" stroke="#a08850" stroke-width="1.5"/><text x="${b[0]}" y="${b[1] + 7}" text-anchor="middle" font-size="19" font-family="var(--mono)" fill="#6b5420">1</text>`; }
+  // nodes
+  for(let l = 0; l <= L; l++) for(let i = 0; i < sc.sizes[l]; i++){
+    const [cx, cy] = g.P[l][i], shown = l === 0 || K.fwd >= l, cur = (s.t === 'fwd' && s.l === l);
+    const fill = l === 0 ? '#e6eefc' : l === L ? '#dfe7f5' : '#ffffff';
+    o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${cur ? '#cfe0fb' : fill}" stroke="${cur ? '#2457a6' : '#4a78c8'}" stroke-width="${cur ? 3 : 1.6}"/>`;
+    const lab = l === 0 ? 'x' + sub(i + 1) : l === L ? 'ŷ' + (sc.sizes[L] > 1 ? sub(i + 1) : '') : (sc.act[l - 1] === 'sig' ? 'σ' : '');
+    if(shown){
+      o += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="${r > 26 ? 18 : 15}" font-family="var(--mono)" fill="#1f2430">${f(A.a[l][i], 2)}</text>`;
+      o += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="12" fill="#5b6475">${lab}</text>`;
+    } else o += `<text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="20" fill="#5b6475">${lab}</text>`;
+    if(K.delta.has(l)){
+      const curd = (s.t === 'dout' || s.t === 'dhid') && s.l === l;
+      o += `<rect x="${cx - 46}" y="${cy + r + 3}" width="92" height="24" rx="5" fill="${curd ? '#ffe27a' : '#fff6cc'}" stroke="#c99a00" stroke-width="${curd ? 1.8 : 1}"/><text x="${cx}" y="${cy + r + 20}" text-anchor="middle" font-size="15" font-family="var(--mono)" fill="#6a5000">δ ${f(A.delta[l][i], 3)}</text>`;
+    }
+  }
+  for(let i = 0; i < sc.y.length; i++){ const [cx, cy] = g.Yc[i]; o += `<circle cx="${cx}" cy="${cy}" r="${r * .8}" fill="#2f3b4c"/><text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="15" font-family="var(--mono)" fill="#fff">${f(sc.y[i], 1)}</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="#cfd6e3">y${sc.y.length > 1 ? sub(i + 1) : ''}</text>`; }
+  o += labSVG;
+  if(K.loss){ o += `<text x="985" y="${g.P[L][sc.sizes[L] - 1][1] + g.r + 62}" text-anchor="end" font-size="18" font-family="var(--mono)" fill="#1f3b73">${K.upd ? 'J ใหม่ = ' + f(A.Jn, 4) : 'J = ' + f(A.J, 4)}</text>`; }
+  return o + '</svg>';
+}
+function matHTML(M, opt = {}){
+  // M: 2D array; opt: bcol (last col cream), brow (last row cream), cls(i,j) extra, cut col
+  let h = '<table class="mat">';
+  M.forEach((row, i) => { h += '<tr>'; row.forEach((v, j) => {
+    const c = [];
+    if(opt.bcol && j === row.length - 1){ c.push('b'); c.push('bl'); }
+    if(opt.brow && i === M.length - 1){ c.push('b'); if(i > 0) c.push('bt'); }
+    if(opt.cutcol && j === row.length - 1) c.push('cut');
+    if(opt.cls) c.push(opt.cls);
+    h += `<td class="${c.join(' ')}">${typeof v === 'string' ? v : f(v, opt.d ?? 3)}</td>`; }); h += '</tr>'; });
+  return h + '</table>';
+}
+const col = v => v.map(x => [x]);
+const mbox = (name, inner, shape) => `<span class="mbox"><span class="mname">${name}</span>${inner}<span class="shp">${shape}</span></span>`;
+const op = s => `<span class="op">${s}</span>`;
+function matViewA(){
+  const sc = SC, s = S.steps[S.k], L = sc.sizes.length - 1;
+  const sh = (r, c) => r + '×' + c;
+  let h = '';
+  switch(s.t){
+    case 'start': {
+      h += '<div class="mtitle">น้ำหนักเริ่มต้น (b อยู่ในคอลัมน์สุดท้ายสีครีม)</div>';
+      sc.W.forEach((W, l) => { h += `<div class="meq">${mbox('W' + L_(l + 1) + (sc.loss === 'log' ? ' (W_' + (l + 1) + ')' : ''), matHTML(W, {bcol:sc.bias[l], d:1}), sh(W.length, W[0].length))}</div>`; });
+      h += `<div class="meq">${mbox('x = a⁽¹⁾', matHTML(col(sc.x), {d:1}), sh(sc.x.length, 1))}${mbox('y', matHTML(col(sc.y), {d:1}), sh(sc.y.length, 1))}</div>`;
+      break; }
+    case 'fwd': {
+      const l = s.l - 1, W = sc.W[l];
+      h += `<div class="mtitle">Forward ชั้น ${s.l + 1}: z${L_(s.l + 1)} = W${L_(s.l)} a${L_(s.l)}${sc.bias[l] ? ' (a ต่อ 1)' : ''}</div>`;
+      h += `<div class="meq">${mbox('z' + L_(s.l + 1), matHTML(col(A.z[s.l])), sh(W.length, 1))}${op('=')}${mbox('W' + L_(s.l), matHTML(W, {bcol:sc.bias[l], d:1}), sh(W.length, W[0].length))}${mbox(sc.bias[l] ? '[a' + L_(s.l) + ' ; 1]' : 'a' + L_(s.l), matHTML(col(A.ain[l]), {brow:sc.bias[l]}), sh(A.ain[l].length, 1))}</div>`;
+      h += `<div class="meq">${mbox('a' + L_(s.l + 1), matHTML(col(A.a[s.l])), sh(W.length, 1))}${op('=')}<span class="note">${sc.act[l] === 'sig' ? 'σ(z' + L_(s.l + 1) + ') ทีละช่อง' : 'z' + L_(s.l + 1) + ' (output เส้นตรง)'}</span></div>`;
+      break; }
+    case 'loss': {
+      h += `<div class="mtitle">Loss: ${sc.loss === 'mse' ? 'J = ½ Σ (ŷ − y)²' : 'J = −(y ln ŷ + (1 − y) ln(1 − ŷ))'}</div>`;
+      h += `<div class="meq">${mbox('ŷ', matHTML(col(A.a[L])), sh(sc.y.length, 1))}${mbox('y', matHTML(col(sc.y), {d:1}), sh(sc.y.length, 1))}${op('→')}<span class="mname">J = ${f(A.J, 4)}</span></div>`;
+      break; }
+    case 'dout': {
+      h += `<div class="mtitle">δ${L_(L + 1)} = ŷ − y</div>`;
+      h += `<div class="meq">${mbox('δ' + L_(L + 1), matHTML(col(A.delta[L]), {cls:'y'}), sh(sc.y.length, 1))}${op('=')}${mbox('ŷ', matHTML(col(A.a[L])), sh(sc.y.length, 1))}${op('−')}${mbox('y', matHTML(col(sc.y), {d:1}), sh(sc.y.length, 1))}</div>`;
+      break; }
+    case 'grad': {
+      const l = s.l, G = A.G[l];
+      h += `<div class="mtitle">∂J/∂W${L_(l + 1)} = δ${L_(l + 2)} ${sc.bias[l] ? '[a' + L_(l + 1) + ' ; 1]ᵀ' : 'a' + L_(l + 1) + 'ᵀ'} · ผลคูณ (คอลัมน์ × แถว) ได้ขนาดเท่ากับ W${L_(l + 1)}</div>`;
+      h += `<div class="meq">${mbox('∂J/∂W' + L_(l + 1), matHTML(G, {bcol:sc.bias[l], cls:'g'}), sh(G.length, G[0].length))}${op('=')}${mbox('δ' + L_(l + 2), matHTML(col(A.delta[l + 1]), {cls:'y'}), sh(G.length, 1))}${mbox((sc.bias[l] ? '[a' + L_(l + 1) + ' ; 1]' : 'a' + L_(l + 1)) + 'ᵀ', matHTML([A.ain[l]], {bcol:sc.bias[l]}), sh(1, A.ain[l].length))}</div>`;
+      h += `<div class="note">ช่องแถว i คอลัมน์ j = δ${sub('i')} × a${sub('j')}: error ที่ปลายเส้น × ค่าที่ต้นเส้น${sc.bias[l] ? ' คอลัมน์สีครีมคือ δ × 1 = gradient ของ b' : ''}</div>`;
+      break; }
+    case 'dhid': {
+      const l = s.l, W = sc.W[l], n = sc.sizes[l], WT = Array.from({length:n}, (_, j) => W.map(row => row[j]));
+      h += `<div class="mtitle">δ${L_(l + 1)} = (W${L_(l + 1)}ᵀ δ${L_(l + 2)}) ⊙ σ′(z${L_(l + 1)})</div>`;
+      if(sc.bias[l]) h += `<div class="meq">${mbox('W' + L_(l + 1) + ' (ขีดฆ่าคอลัมน์ b)', matHTML(W, {bcol:true, cutcol:true, d:1}), sh(W.length, W[0].length))}${op('→')}<span class="note">ใช้เฉพาะส่วน w ขนาด ${sh(W.length, n)} เพราะค่าคงที่ 1 ไม่มี δ ให้ส่งต่อ</span></div>`;
+      h += `<div class="meq">${mbox('W' + L_(l + 1) + 'ᵀ', matHTML(WT, {d:1}), sh(n, W.length))}${mbox('δ' + L_(l + 2), matHTML(col(A.delta[l + 1]), {cls:'y'}), sh(W.length, 1))}${op('=')}${mbox('W' + L_(l + 1) + 'ᵀδ', matHTML(col(A.back[l])), sh(n, 1))}</div>`;
+      h += `<div class="meq">${mbox('δ' + L_(l + 1), matHTML(col(A.delta[l]), {cls:'y'}), sh(n, 1))}${op('=')}${mbox('W' + L_(l + 1) + 'ᵀδ', matHTML(col(A.back[l])), sh(n, 1))}${op('⊙')}${mbox('σ′(z' + L_(l + 1) + ')', matHTML(col(A.dsig[l])), sh(n, 1))}</div>`;
+      h += `<div class="note">⊙ คูณทีละช่อง: neuron แต่ละตัวคูณด้วย σ′ ของตัวเอง σ′(z) = a(1 − a) ≤ 0.25</div>`;
+      break; }
+    case 'upd': {
+      h += `<div class="mtitle">W ← W − α ∂J/∂W (α = ${sc.alpha})</div>`;
+      sc.W.forEach((W, l) => { h += `<div class="meq">${mbox('W' + L_(l + 1) + ' ใหม่', matHTML(A.Wn[l], {bcol:sc.bias[l]}), sh(W.length, W[0].length))}${op('=')}${mbox('W' + L_(l + 1), matHTML(W, {bcol:sc.bias[l], d:1}), '')}${op('−')}<span class="mname">${sc.alpha}</span>${mbox('∂J/∂W' + L_(l + 1), matHTML(A.G[l], {bcol:sc.bias[l], cls:'g'}), '')}</div>`; });
+      h += `<div class="note">loss ของตัวอย่างนี้: ${f(A.J, 4)} → ${f(A.Jn, 4)}</div>`;
+      break; }
+  }
+  return h;
+}
+function tipDelta(sc, s){
+  const L = sc.sizes.length - 1, slide = sc.loss === 'mse';
+  const pl = !slide ? '' : s.l === L ? 'ในสไลด์หน้า 23 (Punchline) ค่านี้คือ (ŷ − y)' : s.l === 2 ? 'ในสไลด์หน้า 23 ค่านี้คือก้อนในวงเล็บของบรรทัดที่ 2: (W⁽³⁾ᵀ(ŷ − y) ⊙ σ′(z⁽³⁾))' : 'ในสไลด์หน้า 23 ค่านี้คือก้อนนอกสุดของบรรทัดที่ 3 (ก่อนคูณ Xᵀ)';
+  let extra = '';
+  if(s.t === 'dhid'){
+    const l = s.l, mx = Math.max(...A.dsig[l]), k = A.delta[l].map(Math.abs).reduce((b, v, i, arr) => v < arr[b] ? i : b, 0);
+    extra = `<li>ชั้นนี้ σ′ มากที่สุด = ${f(mx, 4)} (≤ 0.25 เสมอ) ดังนั้น |δ| เล็กกว่าค่าที่ส่งย้อนมา (Wᵀδ) อย่างน้อย 4 เท่า neuron ที่ ${k + 1} มี |δ| เล็กสุด = ${f(Math.abs(A.delta[l][k]), 4)} น้ำหนักที่เข้า neuron นี้จะถูกปรับน้อยที่สุด</li>`;
+  }
+  return `<div class="tip"><b class="t">δ คืออะไร</b><ul>
+    <li>δ = ∂J/∂z: gradient เทียบกับ net input z ของ neuron หนึ่งค่าต่อหนึ่ง neuron ("error ของ neuron")</li>
+    <li>ยังไม่ใช่ gradient ที่ใช้ปรับ W: ต้องคูณกับ aᵀ ก่อน (∂J/∂W = δ aᵀ) เพราะขนาดไม่เท่ากัน</li>
+    <li>δᵢ เป็นตัวคูณ (scale) ของ neuron i: gradient ของทุกเส้นที่เข้า neuron i = δᵢ × ค่าที่เข้ามาตามเส้นนั้น เครื่องหมายบอกทิศ</li>
+    ${extra}${pl ? `<li>${pl}</li>` : ''}</ul></div>`;
+}
+function tipGrad(sc, s){
+  const l = s.l, i = A.delta[l + 1].map(Math.abs).reduce((b, v, j, arr) => v > arr[b] ? j : b, 0);
+  return `<div class="tip gn"><b class="t">จาก δ เป็น ∂J/∂W</b><ul>
+    <li>แถว i ของ ∂J/∂W${L_(l + 1)} = δ${sub('i')} × ${sc.bias[l] ? '[a ; 1]' : 'a'}ᵀ: input ชุดเดียวกันทุกแถว ต่างกันแค่ตัวคูณ δ ของ neuron แถวนั้น</li>
+    <li>แถวที่ ${i + 1} มี |δ| มากสุด (${f(Math.abs(A.delta[l + 1][i]), 3)}) จึงมีค่า gradient ใหญ่สุดทั้งแถว (เส้นสีเขียวหนาสุดในแผนภาพ)</li>
+    ${sc.bias[l] ? '<li>คอลัมน์สุดท้าย (b) = δ × 1 = δ พอดี</li>' : ''}</ul></div>`;
+}
+function calcA(){
+  const sc = SC, s = S.steps[S.k], L = sc.sizes.length - 1, ln = (t, c = '') => `<div class="ln ${c}">${t}</div>`;
+  let h = '';
+  switch(s.t){
+    case 'start': h += ln(esc(sc.note), 'note'); h += ln('x = ' + fv(sc.x, 1) + ' · y = ' + fv(sc.y, 1)); break;
+    case 'fwd': { const l = s.l - 1;
+      for(let i = 0; i < sc.sizes[s.l]; i++){
+        const terms = A.ain[l].map((v, j) => f(sc.W[l][i][j], 1) + '×' + f(v, 3)).join(' + ');
+        h += ln(`z${sub(i + 1)} = ${terms} = ${f(A.z[s.l][i])}  →  a${sub(i + 1)} = ${sc.act[l] === 'sig' ? 'σ(' + f(A.z[s.l][i]) + ')' : 'z'} = ${f(A.a[s.l][i])}`);
+      } break; }
+    case 'loss':
+      if(sc.loss === 'mse') h += ln('J = ½[' + A.a[L].map((v, i) => '(' + f(v) + ' − ' + f(sc.y[i], 1) + ')²').join(' + ') + '] = ' + f(A.J, 4));
+      else h += ln(`J = −(${f(sc.y[0], 0)}·ln ${f(A.a[L][0])} + ${f(1 - sc.y[0], 0)}·ln(1 − ${f(A.a[L][0])})) = ${f(A.J, 4)}`);
+      break;
+    case 'dout':
+      for(let i = 0; i < sc.y.length; i++) h += ln(`δ${sub(i + 1)}${L_(L + 1)} = ${f(A.a[L][i])} − ${f(sc.y[i], 1)} = ${f(A.delta[L][i])}`, 'y');
+      if(sc.loss === 'log') h += ln('เพราะ ∂J/∂ŷ = (ŷ − y) / (ŷ(1 − ŷ)) และ ∂ŷ/∂z = σ′(z) = ŷ(1 − ŷ) คูณกันจึงเหลือ ŷ − y', 'note');
+      h += tipDelta(sc, s);
+      break;
+    case 'grad': { const l = s.l;
+      for(let i = 0; i < A.G[l].length; i++) h += ln(`แถว ${i + 1}: δ${sub(i + 1)} × ${sc.bias[l] ? '[a ; 1]' : 'a'} = ${f(A.delta[l + 1][i])} × ${fv(A.ain[l])} = ${fv(A.G[l][i])}`, 'g');
+      h += tipGrad(sc, s);
+      break; }
+    case 'dhid': { const l = s.l;
+      for(let j = 0; j < sc.sizes[l]; j++){
+        const terms = sc.W[l].map((row, i) => f(row[j], 1) + '×' + f(A.delta[l + 1][i])).join(' + ');
+        h += ln(`δ${sub(j + 1)}${L_(l + 1)} = (${terms}) × ${f(A.a[l][j])}(1 − ${f(A.a[l][j])}) = ${f(A.back[l][j])} × ${f(A.dsig[l][j], 4)} = ${f(A.delta[l][j])}`, 'y');
+      } h += tipDelta(sc, s); break; }
+    case 'upd':
+      h += ln(`ตัวอย่าง: W${L_(1)} แถว 1 คอลัมน์ 1 = ${f(sc.W[0][0][0], 1)} − ${sc.alpha} × ${f(A.G[0][0][0])} = ${f(A.Wn[0][0][0])}`, 'u');
+      h += ln(`ŷ ก่อน = ${fv(A.a[L])} → ŷ หลัง = ${fv(A.yhn)} (y = ${fv(sc.y, 1)})`, 'u');
+      h += ln(`J ก่อน = ${f(A.J, 4)} → J หลัง = ${f(A.Jn, 4)}`, 'u');
+      break;
+  }
+  return h;
+}
+function valTabA(){
+  const sc = SC, K = knownA(S.k), L = sc.sizes.length - 1;
+  let h = '<tr><th>ชั้น</th><th>z</th><th>a</th><th>δ = ∂J/∂z</th></tr>';
+  for(let l = 0; l <= L; l++){
+    const shown = l === 0 || K.fwd >= l;
+    h += `<tr><th>${l + 1} ${l === 0 ? '(x)' : l === L ? '(ŷ)' : ''}</th>`;
+    h += l === 0 ? '<td class="u">—</td>' : `<td class="${shown ? '' : 'u'}">${shown ? fv(A.z[l]) : '?'}</td>`;
+    h += `<td class="${shown ? '' : 'u'}">${shown ? fv(A.a[l], l === 0 ? 1 : 3) : '?'}</td>`;
+    h += l === 0 ? '<td class="u">— (ไม่ต้องใช้)</td>' : `<td class="${K.delta.has(l) ? 'ky' : 'u'}">${K.delta.has(l) ? fv(A.delta[l]) : '?'}</td>`;
+    h += '</tr>';
+  }
+  return h;
+}
+
+/* ============================================================ mode B rendering */
+let cvCache = null;
+function planeB(){
+  const cv = $('cv'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.max(200, box.width), H = Math.max(150, box.height);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sc = SCN_B[S.scnB], ax = sc.ax, e = S.k, W1 = B.H.W1[e], W2 = B.H.W2[e];
+  const ml = 54, mr = 12, mt = 10, mb = 42, pw = W - ml - mr, ph = H - mt - mb;
+  const X = u => ml + (u - ax.x0) / (ax.x1 - ax.x0) * pw, Y = v => mt + (1 - (v - ax.y0) / (ax.y1 - ax.y0)) * ph;
+  const N = 90, img = c.createImageData(N, N), grid = [];
+  for(let gy = 0; gy <= N; gy++){ grid.push([]); for(let gx = 0; gx <= N; gx++){ const u = ax.x0 + gx / N * (ax.x1 - ax.x0), v = ax.y1 - gy / N * (ax.y1 - ax.y0); grid[gy].push(predB(W1, W2, sc.toZ(u, v))); } }
+  for(let gy = 0; gy < N; gy++) for(let gx = 0; gx < N; gx++){
+    const p = grid[gy][gx], k = (gy * N + gx) * 4, t = Math.abs(p - .5) * 2;
+    const a = p > .5 ? [242, 177, 120] : [150, 182, 230];
+    img.data[k] = 255 + (a[0] - 255) * (.35 + .55 * t); img.data[k + 1] = 255 + (a[1] - 255) * (.35 + .55 * t); img.data[k + 2] = 255 + (a[2] - 255) * (.35 + .55 * t); img.data[k + 3] = 255;
+  }
+  const off = document.createElement('canvas'); off.width = N; off.height = N; off.getContext('2d').putImageData(img, 0, 0);
+  c.imageSmoothingEnabled = true; c.drawImage(off, ml, mt, pw, ph);
+  // contour 0.5 (marching squares)
+  c.strokeStyle = '#1f2430'; c.lineWidth = 2.2; c.beginPath();
+  const gxU = gx => ml + gx / N * pw, gyV = gy => mt + gy / N * ph;
+  for(let gy = 0; gy < N; gy++) for(let gx = 0; gx < N; gx++){
+    const v = [grid[gy][gx], grid[gy][gx + 1], grid[gy + 1][gx + 1], grid[gy + 1][gx]].map(p => p - .5);
+    const P = [], E = [[0,1],[1,2],[2,3],[3,0]], C = [[gx,gy],[gx + 1,gy],[gx + 1,gy + 1],[gx,gy + 1]];
+    for(const [i, j] of E) if((v[i] > 0) !== (v[j] > 0)){ const t = v[i] / (v[i] - v[j]); P.push([gxU(C[i][0] + (C[j][0] - C[i][0]) * t), gyV(C[i][1] + (C[j][1] - C[i][1]) * t)]); }
+    if(P.length >= 2){ c.moveTo(P[0][0], P[0][1]); c.lineTo(P[1][0], P[1][1]); if(P.length === 4){ c.moveTo(P[2][0], P[2][1]); c.lineTo(P[3][0], P[3][1]); } }
+  }
+  c.stroke();
+  if(sc.truth){ c.save(); c.setLineDash([2, 4]); c.strokeStyle = '#4b5263'; c.lineWidth = 1.6; c.beginPath(); sc.truth.forEach((q, i) => i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1]))); c.closePath(); c.stroke(); c.restore(); }
+  // hidden lines z = 0
+  if(S.hid && W1){
+    c.save(); c.beginPath(); c.rect(ml, mt, pw, ph); c.clip();
+    c.setLineDash([6, 5]); c.lineWidth = 1.4; c.strokeStyle = '#5b3fa0';
+    W1.forEach((w, i) => {
+      const zA = sc.toZ(ax.x0, ax.y0), zB = sc.toZ(ax.x1, ax.y1), pts = [];
+      if(Math.abs(w[1]) > 1e-9){ for(const zx of [zA[0], zB[0]]){ const zy = -(w[0] * zx + w[2]) / w[1]; pts.push(sc.fromZ(zx, zy)); } }
+      else if(Math.abs(w[0]) > 1e-9){ for(const zy of [zA[1], zB[1]]){ const zx = -(w[1] * zy + w[2]) / w[0]; pts.push(sc.fromZ(zx, zy)); } }
+      if(pts.length === 2){ c.beginPath(); c.moveTo(X(pts[0][0]), Y(pts[0][1])); c.lineTo(X(pts[1][0]), Y(pts[1][1])); c.stroke(); }
+    });
+    c.restore();
+  }
+  // points
+  for(const p of B.pts){
+    const x = X(p.raw[0]), y = Y(p.raw[1]), pr = predB(W1, W2, p.z), ok = (pr > .5 ? 1 : 0) === p.y;
+    c.fillStyle = p.y ? '#c2571a' : '#2457a6'; c.strokeStyle = ok ? '#ffffff' : '#c53030'; c.lineWidth = ok ? 1 : 2;
+    c.beginPath();
+    if(p.sp === 1){ c.rect(x - 3.6, y - 3.6, 7.2, 7.2); }
+    else if(p.sp === 2){ c.moveTo(x, y - 4.6); c.lineTo(x + 4.2, y + 3.2); c.lineTo(x - 4.2, y + 3.2); c.closePath(); }
+    else c.arc(x, y, 3.6, 0, 7);
+    c.fill(); c.stroke();
+  }
+  // axes
+  c.strokeStyle = '#5b6475'; c.lineWidth = 1; c.strokeRect(ml, mt, pw, ph);
+  c.fillStyle = '#5b6475'; c.font = '12px ' + getComputedStyle(document.body).fontFamily; c.textAlign = 'center';
+  const ticks = (a, b) => { const st = (b - a) > 10 ? 5 : (b - a) > 4 ? 1 : 0.5, out = []; for(let t = Math.ceil(a / st) * st; t <= b + 1e-9; t += st) out.push(+t.toFixed(2)); return out; };
+  for(const t of ticks(ax.x0, ax.x1)){ c.fillText(String(t).replace('-', '−'), X(t), mt + ph + 15); }
+  c.textAlign = 'right';
+  for(const t of ticks(ax.y0, ax.y1)){ c.fillText(String(t).replace('-', '−'), ml - 5, Y(t) + 4); }
+  c.textAlign = 'center'; c.fillText(ax.xl, ml + pw / 2, H - 6);
+  c.save(); c.translate(13, mt + ph / 2); c.rotate(-Math.PI / 2); c.fillText(ax.yl, 0, 0); c.restore();
+}
+function chartB(){
+  const cv = $('ch'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.max(200, box.width), H = Math.max(90, box.height);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const Hh = B.H, E = Hh.J.length - 1, ml = 46, mr = 46, mt = 10, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+  const jmax = Math.max(...Hh.J) * 1.05, X = e => ml + e / E * pw;
+  c.strokeStyle = '#d5d9e2'; c.strokeRect(ml, mt, pw, ph);
+  c.font = '11px ' + getComputedStyle(document.body).fontFamily;
+  c.fillStyle = '#c2571a'; c.textAlign = 'right'; c.fillText(f(jmax, 2), ml - 4, mt + 9); c.fillText('0', ml - 4, mt + ph);
+  c.fillStyle = '#2f8a4a'; c.textAlign = 'left'; c.fillText('100%', ml + pw + 4, mt + 9); c.fillText('50%', ml + pw + 4, mt + ph / 2 + 4); c.fillText('0%', ml + pw + 4, mt + ph);
+  c.fillStyle = '#5b6475'; c.textAlign = 'center'; c.fillText('epoch 0', ml, H - 6); c.fillText(String(E), ml + pw, H - 6);
+  const line = (arr, ymap, colr) => { c.strokeStyle = colr; c.lineWidth = 1.8; c.beginPath(); const st = Math.max(1, Math.floor(E / 600)); for(let e = 0; e <= E; e += st){ const x = X(e), y = ymap(arr[e]); e ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); };
+  line(Hh.J, v => mt + (1 - v / jmax) * ph, '#c2571a');
+  line(Hh.acc, v => mt + (1 - v) * ph, '#2f8a4a');
+  c.strokeStyle = '#15203b'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(S.k), mt); c.lineTo(X(S.k), mt + ph); c.stroke();
+}
+function mae(p, y){ return p.reduce((s, v, i) => s + Math.abs(v - y[i]), 0) / y.length; }
+function chartA(){
+  const cv = $('ch'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.max(200, box.width), H = Math.max(90, box.height);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const sc = SC, L = sc.sizes.length - 1, nR = S.R.length;
+  const J = S.R.map(x => x.J).concat([S.R[nR - 1].Jn]);
+  const E = S.R.map(x => mae(x.a[L], sc.y)).concat([mae(S.R[nR - 1].yhn, sc.y)]);
+  const s = S.steps[S.k], K = knownA(S.k), n = s.t === 'start' ? 0 : s.r + (K.loss ? 1 : 0) + (K.upd && s.r === nR - 1 ? 1 : 0);   // a new point appears when forward gives the new loss
+  const ml = 50, mr = 50, mt = 12, mb = 36, pw = W - ml - mr, ph = H - mt - mb;
+  const jmax = Math.max(...J) * 1.08, emax = Math.max(...E) * 1.08, X = i => ml + i / nR * pw;
+  c.strokeStyle = '#d5d9e2'; c.strokeRect(ml, mt, pw, ph);
+  c.font = '11px ' + getComputedStyle(document.body).fontFamily;
+  c.fillStyle = '#c2571a'; c.textAlign = 'right'; c.fillText(f(jmax, 3), ml - 4, mt + 9); c.fillText('0', ml - 4, mt + ph);
+  c.fillStyle = '#2f8a4a'; c.textAlign = 'left'; c.fillText(f(emax, 3), ml + pw + 4, mt + 9); c.fillText('0', ml + pw + 4, mt + ph);
+  c.fillStyle = '#5b6475'; c.textAlign = 'center';
+  const st = nR > 10 ? 5 : 1; for(let i = 0; i <= nR; i += st) c.fillText(String(i), X(i), mt + ph + 14);
+  c.fillText('จำนวนครั้งที่อัปเดต W', ml + pw / 2, H - 4);
+  const series = (arr, mx, colr) => {
+    if(n < 1) return;
+    c.strokeStyle = colr; c.lineWidth = 2; c.beginPath();
+    for(let i = 0; i < n; i++){ const x = X(i), y = mt + (1 - arr[i] / mx) * ph; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+    c.fillStyle = colr; for(let i = 0; i < n; i++){ c.beginPath(); c.arc(X(i), mt + (1 - arr[i] / mx) * ph, i === n - 1 ? 4.5 : 3, 0, 7); c.fill(); }
+  };
+  series(J, jmax, '#c2571a'); series(E, emax, '#2f8a4a');
+  if(n >= 1){ const i = n - 1; c.fillStyle = '#1f2430'; c.textAlign = i > nR * 0.75 ? 'right' : 'left'; c.fillText('J = ' + f(J[i], 4) + ' · MAE = ' + f(E[i], 4), X(i) + (i > nR * 0.75 ? -8 : 8), mt + 14); }
+  else { c.fillStyle = '#5b6475'; c.textAlign = 'center'; c.fillText('ยังไม่ได้คำนวณ loss: กดถัดไปเพื่อ forward', ml + pw / 2, mt + ph / 2); }
+}
+function miniB(){
+  const e = S.k, W1 = B.H.W1[e], W2 = B.H.W2[e], h = B.h;
+  const Wd = 600, Hd = 300, xs = h ? [80, 300, 520] : [120, 480];
+  const inp = [[xs[0], 80], [xs[0], 160], [xs[0], 240]];
+  const hid = h ? Array.from({length:h}, (_, i) => [xs[1], Hd / 2 + (i - (h - 1) / 2) * Math.min(48, 250 / h)]) : [];
+  const out = [xs[xs.length - 1], Hd / 2];
+  const wcol = w => w >= 0 ? '#2457a6' : '#c2571a', ww = w => (0.6 + Math.min(7, Math.abs(w) * 1.3)).toFixed(2);
+  let o = `<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="โครงข่ายพร้อมน้ำหนักปัจจุบัน">`;
+  if(h){ W1.forEach((w, i) => w.forEach((v, j) => { o += `<line x1="${inp[j][0] + 18}" y1="${inp[j][1]}" x2="${hid[i][0] - 16}" y2="${hid[i][1]}" stroke="${wcol(v)}" stroke-width="${ww(v)}" opacity=".8" ${j === 2 ? 'stroke-dasharray="5 4"' : ''}/>`; }));
+         hid.forEach((p, i) => { o += `<line x1="${p[0] + 16}" y1="${p[1]}" x2="${out[0] - 20}" y2="${out[1]}" stroke="${wcol(W2[0][i])}" stroke-width="${ww(W2[0][i])}" opacity=".8"/>`; }); }
+  else W2[0].forEach((v, j) => { o += `<line x1="${inp[j][0] + 18}" y1="${inp[j][1]}" x2="${out[0] - 20}" y2="${out[1]}" stroke="${wcol(v)}" stroke-width="${ww(v)}" opacity=".8" ${j === 2 ? 'stroke-dasharray="5 4"' : ''}/>`; });
+  ['x₁', 'x₂'].forEach((t, j) => { o += `<circle cx="${inp[j][0]}" cy="${inp[j][1]}" r="18" fill="#e6eefc" stroke="#4a78c8" stroke-width="1.5"/><text x="${inp[j][0]}" y="${inp[j][1] + 6}" text-anchor="middle" font-size="16">${t}</text>`; });
+  o += `<rect x="${inp[2][0] - 14}" y="${inp[2][1] - 14}" width="28" height="28" rx="4" fill="#fbf0d9" stroke="#a08850" stroke-width="1.5"/><text x="${inp[2][0]}" y="${inp[2][1] + 6}" text-anchor="middle" font-size="16" fill="#6b5420">1</text>`;
+  hid.forEach(p => { o += `<circle cx="${p[0]}" cy="${p[1]}" r="16" fill="#fff" stroke="#4a78c8" stroke-width="1.5"/><text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="14">σ</text>`; });
+  o += `<circle cx="${out[0]}" cy="${out[1]}" r="20" fill="#dfe7f5" stroke="#4a78c8" stroke-width="1.5"/><text x="${out[0]}" y="${out[1] + 6}" text-anchor="middle" font-size="16">ŷ</text>`;
+  o += `<text x="${(xs[0] + xs[1]) / 2}" y="22" text-anchor="middle" font-size="15" font-family="var(--mono)" fill="#1f3b73">${h ? 'W⁽¹⁾ ' + h + '×3' : 'W 1×3'}</text>`;
+  if(h) o += `<text x="${(xs[1] + xs[2]) / 2}" y="22" text-anchor="middle" font-size="15" font-family="var(--mono)" fill="#1f3b73">W⁽²⁾ 1×${h}</text>`;
+  return o + '</svg>';
+}
+function capB(){
+  const e = S.k, Hh = B.H, E = Hh.J.length - 1, acc = (Hh.acc[e] * 100).toFixed(1);
+  if(e === 0) return ['● epoch 0', 'น้ำหนักสุ่ม (seed ' + B.seed + ') ยังไม่ได้ฝึก accuracy ' + acc + '% กดเล่นเพื่อฝึก แต่ละ epoch = forward ทุกจุด → backward หา ∂J/∂W เฉลี่ย → ปรับ W หนึ่งครั้ง'];
+  const d = Hh.J[e] - Hh.J[Math.max(0, e - Math.max(1, Math.round(E / 50)))];
+  return ['epoch ' + e + ' / ' + E, 'loss J = ' + f(Hh.J[e], 4) + ' · accuracy ' + acc + '%' + (e === E ? ' · ฝึกครบแล้ว' : Math.abs(d) < 1e-5 ? ' · loss แทบไม่เปลี่ยนแล้ว' : '') + (B.h === 0 ? ' · ไม่มีชั้นซ่อน: เส้นแบ่งเป็นเส้นตรงเสมอ' : '')];
+}
+function calcB(){
+  const e = S.k, Hh = B.H, h = B.h, n = Hh.n, W1 = Hh.W1[e], W2 = Hh.W2[e], G1 = Hh.G1[e], G2 = Hh.G2[e], lr = B.lr, ln = (t, c = '') => `<div class="ln ${c}">${t}</div>`;
+  let s = ln('ข้อมูล n = ' + n + ' จุด · X มีขนาด 3×' + n + ' (แถวสุดท้ายเป็น 1) · ทุก epoch ใช้ข้อมูลทั้งหมด', 'note');
+  s += ln('Forward', 'h');
+  if(h){ s += ln(`A⁽²⁾ = σ(W⁽¹⁾X) ขนาด ${h}×${n}`); s += ln(`Ŷ = σ(W⁽²⁾A⁽²⁾) ขนาด 1×${n}`); }
+  else s += ln(`Ŷ = σ(W X) ขนาด 1×${n}`);
+  s += ln('J = −(1/n) Σₖ (yₖ ln ŷₖ + (1 − yₖ) ln(1 − ŷₖ)) (log loss เฉลี่ยทุกจุด เหมือนการบ้าน 3)');
+  s += ln(`J = ${f(Hh.J[e], 4)} · accuracy = ${(Hh.acc[e] * 100).toFixed(1)}%`);
+  s += ln('Backward', 'h');
+  s += ln(`δ⁽³⁾ = Ŷ − Y ขนาด 1×${n}`, 'y');
+  s += ln('δ = ∂J/∂z (หนึ่งค่าต่อจุดต่อ neuron) เป็นค่ากลางที่ส่งย้อน ยังไม่ใช่ gradient ที่ใช้ปรับ W: ∂J/∂W = δ × ค่าที่เข้า แล้วเฉลี่ยทุกจุด', 'note');
+  if(h){
+    s += ln(`∂J/∂W⁽²⁾ = δ⁽³⁾ A⁽²⁾ᵀ / n = ${fv(G2[0], 4)}`, 'g');
+    s += ln(`δ⁽²⁾ = (W⁽²⁾ᵀ δ⁽³⁾) ⊙ A⁽²⁾(1 − A⁽²⁾) ขนาด ${h}×${n}`, 'y');
+    s += ln(`∂J/∂W⁽¹⁾ = δ⁽²⁾ Xᵀ / n ขนาด ${h}×3:`, 'g');
+    s += `<div class="meq">${matHTML(G1, {bcol:true, cls:'g', d:4})}</div>`;
+  } else s += ln(`∂J/∂W = δ Xᵀ / n = ${fv(G2[0], 4)}`, 'g');
+  s += ln(`ปรับน้ำหนัก (α = ${lr})`, 'h');
+  if(h){
+    s += `<div class="meq">${mbox('W⁽¹⁾', matHTML(W1, {bcol:true}), h + '×3')}${mbox('W⁽²⁾', matHTML(W2), '1×' + h)}</div>`;
+    s += ln('W ← W − α ∂J/∂W ได้น้ำหนักของ epoch ถัดไป', 'u');
+  } else { s += `<div class="meq">${mbox('W', matHTML(W2, {bcol:true}), '1×3')}</div>`; s += ln('W ← W − α ∂J/∂W', 'u'); }
+  return s;
+}
+function valTabB(){
+  const e = S.k, Hh = B.H, i = Hh.J.length - 1;
+  const best = Math.max(...Hh.acc), at = Hh.acc.indexOf(best);
+  return `<tr><th>epoch</th><th>loss J</th><th>accuracy</th></tr>
+    <tr><td>0</td><td>${f(Hh.J[0], 4)}</td><td>${(Hh.acc[0] * 100).toFixed(1)}%</td></tr>
+    <tr><td><b>${e}</b> (ที่ดูอยู่)</td><td class="ky">${f(Hh.J[e], 4)}</td><td class="ky">${(Hh.acc[e] * 100).toFixed(1)}%</td></tr>
+    <tr><td>${i} (สุดท้าย)</td><td>${f(Hh.J[i], 4)}</td><td>${(Hh.acc[i] * 100).toFixed(1)}%</td></tr>
+    <tr><td colspan="3" class="note">accuracy สูงสุด ${(best * 100).toFixed(1)}% ที่ epoch ${at} · ค่านี้วัดบนข้อมูลที่ใช้ฝึก (training accuracy) เหมือนการบ้าน</td></tr>`;
+}
+
+/* ============================================================ controls */
+const ICON = {first:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>', back:'<svg viewBox="0 0 24 24"><path d="M18 5v14L7 12z"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>', pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  fwd:'<svg viewBox="0 0 24 24"><path d="M6 5v14l11-7z"/></svg>', last:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>'};
+function nSteps(){ return S.mode === 'A' ? S.steps.length : B.H.J.length; }
+function setK(k){ S.k = Math.max(0, Math.min(nSteps() - 1, k)); if(S.mode === 'A') syncA(); render(); }
+function stop(){ S.playing = false; clearTimeout(S.timer); paintPlay(); }
+function tick(){
+  if(!S.playing) return;
+  if(S.k >= nSteps() - 1){ stop(); return; }
+  if(S.mode === 'A'){ setK(S.k + 1); S.timer = setTimeout(tick, SPEED_A[S.speedA].ms); }
+  else { setK(S.k + SPEED_B[S.speedB].n); S.timer = setTimeout(tick, 70); }
+}
+function play(){ if(S.playing){ stop(); return; } if(S.k >= nSteps() - 1) S.k = 0; S.playing = true; paintPlay(); S.timer = setTimeout(tick, S.mode === 'A' ? 350 : 70); }
+function paintPlay(){ $('playBtn').innerHTML = S.playing ? ICON.pause + 'หยุด' : ICON.play + 'เล่น'; }
+function fillSpeed(){
+  const L = S.mode === 'A' ? SPEED_A : SPEED_B, v = S.mode === 'A' ? S.speedA : S.speedB;
+  $('speed').innerHTML = L.map((s, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${s.l}</option>`).join('');
+}
+function fillScn(){
+  const L = S.mode === 'A' ? SCN_A : SCN_B, cur = S.mode === 'A' ? S.scnA : S.scnB;
+  $('scn').innerHTML = Object.entries(L).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(v.name)}</option>`).join('');
+}
+function loadA(keepSettings){
+  const base = SCN_A[S.scnA];
+  if(!keepSettings){ $('aSel').value = base.alpha; $('rSel').value = 10; }
+  const alpha = +$('aSel').value, nR = +$('rSel').value;
+  S.R = []; S.Rsc = []; let W = base.W;
+  for(let r = 0; r < nR; r++){ const sc = Object.assign({}, base, {W, alpha}); S.Rsc.push(sc); const res = computeA(sc); S.R.push(res); W = res.Wn; }
+  S.steps = stepsA(base, nR); S.k = 0; syncA();
+}
+function syncA(){ const r = S.steps[S.k].r; SC = S.Rsc[r]; A = S.R[r]; }
+function goRound(d){
+  stop(); const r = S.steps[S.k].r, st = S.rStart;
+  if(d > 0) setK(r + 1 < st.length ? st[r + 1] : nSteps() - 1);
+  else setK(S.k > st[r] ? st[r] : r > 0 ? st[r - 1] : 0);
+}
+function loadB(keepSettings){
+  const sc = SCN_B[S.scnB];
+  if(!keepSettings){ $('hSel').value = sc.h; $('lrSel').value = sc.lr; $('epSel').value = sc.ep; }
+  const h = +$('hSel').value, lr = +$('lrSel').value, ep = +$('epSel').value;
+  let seed = parseInt($('seedIn').value, 10); if(!isFinite(seed)) seed = 12345; $('seedIn').value = seed;
+  const pts = sc.pts();
+  document.body.classList.add('busy');
+  B = {pts, h, lr, seed, H:trainB(pts, h, lr, ep, seed)};
+  document.body.classList.remove('busy');
+  S.k = 0;
+  $('setNote').textContent = sc.note + (h === 0 ? ' · ตอนนี้ไม่มีชั้นซ่อน (ŷ = σ(W x) เหมือน logistic regression)' : '') + ' · เหมือนการบ้าน 3: σ ทั้งสองชั้น, log loss เฉลี่ย, ไม่มี bias ที่ output, น้ำหนักเริ่มต้นสุ่มในช่วง −1 ถึง 1';
+}
+function setMode(m){
+  stop(); S.mode = m; location.hash = m === 'A' ? S.scnA : S.scnB;
+  $('tabA').setAttribute('aria-selected', m === 'A'); $('tabB').setAttribute('aria-selected', m === 'B');
+  fillScn(); fillSpeed();
+  if(m === 'A') loadA(false); else loadB(false);
+  render();
+}
+function legend(){
+  if(S.mode === 'A') return '<b>แผนภาพ:</b> ตัวเลขในวงกลม = a ของ neuron (คำนวณ forward แล้ว) · ป้ายสีเหลือง = δ = ∂J/∂z · เส้นสีเหลือง = กำลังส่ง δ ย้อนผ่านน้ำหนักชุดนั้น · เส้นสีเขียว = ได้ ∂J/∂W แล้ว ความหนา ∝ |∂J/∂w| · ตัวเลขบนเส้น = ค่าน้ำหนัก w (บนเส้นประ = b) ขั้นปรับน้ำหนักแสดงค่าใหม่สีม่วง ▲ เพิ่ม ▼ ลด · สี่เหลี่ยม 1 สีครีม = ค่าคงที่ที่คูณกับ b (เส้นประ) · วงกลมสีเข้มขวาสุด = ค่าจริง y';
+  return '<b>ระนาบ:</b> พื้นสีส้ม = ŷ > 0.5 (ทำนายว่า ' + esc(SCN_B[S.scnB].cls[1]) + ') · พื้นสีฟ้า = ŷ < 0.5 · เส้นทึบสีดำ = เส้นแบ่ง ŷ = 0.5 · เส้นประสีม่วง = z = 0 ของ neuron ชั้นซ่อนแต่ละตัว' + (SCN_B[S.scnB].truth ? ' · เส้นจุดสีเทา = ขอบรูปจริง' : '') + ' · จุดสีส้ม/ฟ้า = คลาสจริง ขอบสีแดง = ทำนายผิด' + (S.scnB === 'b-peng' ? ' · ● Adelie ■ Gentoo ▲ Chinstrap' : '');
+}
+function render(){
+  const isA = S.mode === 'A', n = nSteps();
+  $('scrub').max = n - 1; $('scrub').value = S.k;
+  $('stepNo').textContent = isA ? `รอบ ${S.steps[S.k].r + 1}/${S.R.length} · ขั้น ${S.k + 1}/${n}` : `epoch ${S.k}/${n - 1}`;
+  if(isA){ $('prevRBtn').disabled = S.k === 0; $('nextRBtn').disabled = S.k >= n - 1; }
+  $('backBtn').disabled = $('firstBtn').disabled = S.k === 0; $('fwdBtn').disabled = $('lastBtn').disabled = S.k >= n - 1;
+  $('viewBtns').hidden = !isA; $('planeBar').hidden = isA; $('hidLinesLab').hidden = isA || B.h === 0;
+  $('chartCard').hidden = false; $('chartFig').hidden = !S.chart; $('chartCard').classList.toggle('off', !S.chart); $('miniCard').hidden = isA; $('setB').hidden = isA; $('setA').hidden = !isA;
+  document.querySelectorAll('.rbtn').forEach(b => b.hidden = !isA);
+  $('figPlane').hidden = isA; $('figDiag').hidden = !isA || S.view !== 'diag'; $('figMat').hidden = !isA || S.view !== 'mat';
+  document.querySelectorAll('.vbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
+  const desc = $('desc');
+  if(isA){
+    const sc = SC, s = S.steps[S.k], [bd, tx] = capA(s, sc);
+    desc.className = s.c === 'y' ? 'y' : s.c === 'g' ? 'g' : s.c === 'u' ? 'u' : '';
+    $('badge').textContent = bd; $('capText').textContent = tx;
+    if(S.view === 'diag') $('figDiag').innerHTML = diagramA(); else $('figMat').innerHTML = matViewA();
+    $('calc').innerHTML = calcA(); $('calcSub').textContent = sc.loss === 'mse' ? 'ตัวอย่าง regression ของสไลด์' : 'รูปแบบการบ้าน 3';
+    $('valTab').innerHTML = valTabA();
+    $('chartTitle').innerHTML = 'loss และ MAE ตามรอบการอัปเดต <span class="sub"><span style="color:#c2571a">━ loss ' + (sc.loss === 'mse' ? 'J = ½Σ(ŷ − y)²' : 'J = −(y ln ŷ + (1 − y) ln(1 − ŷ))') + ' (แกนซ้าย ใช้ปรับน้ำหนัก)</span> · <span style="color:#2f8a4a">━ MAE = ค่าเฉลี่ยของ |ŷ − y| (แกนขวา ใช้ดูผล ไม่ได้ใช้ปรับน้ำหนัก)</span> · จุดใหม่ขึ้นเมื่อ forward ได้ loss ใหม่</span>';
+    if(S.chart) chartA();
+  } else {
+    const [bd, tx] = capB(); desc.className = ''; $('badge').textContent = bd; $('capText').textContent = tx;
+    $('planeBar').textContent = SCN_B[S.scnB].cls[1] + ' (ส้ม) เทียบกับ ' + SCN_B[S.scnB].cls[0] + ' (ฟ้า)';
+    planeB(); if(S.chart) chartB(); $('figMini').innerHTML = miniB(); $('calc').innerHTML = calcB(); $('calcSub').textContent = 'epoch ' + S.k + ' (ทั้งชุดข้อมูล)';
+    $('valTab').innerHTML = valTabB();
+    $('chartTitle').innerHTML = 'loss และ accuracy ตาม epoch <span class="sub"><span style="color:#c2571a">━ loss J = log loss เฉลี่ย (แกนซ้าย ใช้ปรับน้ำหนัก)</span> · <span style="color:#2f8a4a">━ accuracy (แกนขวา ใช้ดูผล)</span> · เส้นแนวตั้ง = epoch ที่กำลังดู</span>';
+  }
+  $('legend').innerHTML = legend();
+}
+
+/* ============================================================ init */
+function init(){
+  document.documentElement.style.setProperty('--fs', S.fs + 'px');
+  ['first','back','fwd','last'].forEach(k => $(k + 'Btn').innerHTML = ICON[k]); paintPlay();
+  $('aSel').innerHTML = A_OPTS.map(v => `<option value="${v}">${v}</option>`).join('');
+  $('rSel').innerHTML = R_OPTS.map(v => `<option value="${v}">${v}</option>`).join('');
+  ['aSel','rSel'].forEach(id => $(id).onchange = () => { stop(); loadA(true); render(); });
+  $('prevRBtn').onclick = () => goRound(-1); $('nextRBtn').onclick = () => goRound(1);
+  $('hSel').innerHTML = H_OPTS.map(v => `<option value="${v}">${v === 0 ? '0 (ไม่มีชั้นซ่อน)' : v}</option>`).join('');
+  $('lrSel').innerHTML = LR_OPTS.map(v => `<option value="${v}">${v}</option>`).join('');
+  $('epSel').innerHTML = EP_OPTS.map(v => `<option value="${v}">${v.toLocaleString('en-US')}</option>`).join('');
+  $('tabA').onclick = () => setMode('A'); $('tabB').onclick = () => setMode('B');
+  $('scn').onchange = e => { stop(); if(S.mode === 'A'){ S.scnA = e.target.value; loadA(false); } else { S.scnB = e.target.value; loadB(false); } location.hash = e.target.value; render(); };
+  $('firstBtn').onclick = () => { stop(); setK(0); }; $('lastBtn').onclick = () => { stop(); setK(nSteps() - 1); };
+  $('backBtn').onclick = () => { stop(); setK(S.k - 1); }; $('fwdBtn').onclick = () => { stop(); setK(S.k + 1); };
+  $('playBtn').onclick = play;
+  $('speed').onchange = e => { if(S.mode === 'A'){ S.speedA = +e.target.value; store.set('spdA', S.speedA); } else { S.speedB = +e.target.value; store.set('spdB', S.speedB); } };
+  $('scrub').oninput = e => { stop(); setK(+e.target.value); };
+  $('fsUp').onclick = () => { S.fs = Math.min(22, S.fs + 1); store.set('fs', S.fs); document.documentElement.style.setProperty('--fs', S.fs + 'px'); render(); };
+  $('fsDown').onclick = () => { S.fs = Math.max(12, S.fs - 1); store.set('fs', S.fs); document.documentElement.style.setProperty('--fs', S.fs + 'px'); render(); };
+  document.querySelectorAll('.vbtn').forEach(b => b.onclick = () => { S.view = b.dataset.v; store.set('view', S.view); render(); });
+  $('showChart').checked = S.chart; $('showChart').onchange = e => { S.chart = e.target.checked; store.set('chart', S.chart ? '1' : '0'); e.target.blur(); render(); };
+  $('hidLines').checked = S.hid; $('hidLines').onchange = e => { S.hid = e.target.checked; store.set('hid', S.hid ? '1' : '0'); render(); };
+  const retrain = () => { stop(); loadB(true); render(); };
+  ['hSel','lrSel','epSel'].forEach(id => $(id).onchange = retrain); $('trainBtn').onclick = retrain;
+  $('seedIn').onkeydown = e => { if(e.key === 'Enter') retrain(); };
+  $('helpBtn').onclick = () => { $('help').hidden = false; $('helpClose').focus(); };
+  $('helpClose').onclick = () => { $('help').hidden = true; };
+  $('help').onclick = e => { if(e.target.id === 'help') $('help').hidden = true; };
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ $('help').hidden = true; return; }
+    if(!$('help').hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && e.key !== 'Escape') { if(document.activeElement.id !== 'scrub') return; }
+    if(e.key === 'ArrowRight'){ e.preventDefault(); stop(); setK(S.k + 1); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); stop(); setK(S.k - 1); }
+    else if(e.key === ' '){ e.preventDefault(); play(); }
+    else if(e.key === 'Home'){ e.preventDefault(); stop(); setK(0); }
+    else if(e.key === 'End'){ e.preventDefault(); stop(); setK(nSteps() - 1); }
+    else if(e.key === 'PageDown' && S.mode === 'A'){ e.preventDefault(); goRound(1); }
+    else if(e.key === 'PageUp' && S.mode === 'A'){ e.preventDefault(); goRound(-1); }
+  });
+  // splitter
+  const sp = $('split'); let drag = false;
+  const setSplit = p => { p = Math.max(25, Math.min(75, p)); document.documentElement.style.setProperty('--split', p + '%'); store.set('split', p); };
+  sp.onpointerdown = e => { drag = true; sp.setPointerCapture(e.pointerId); };
+  sp.onpointermove = e => { if(!drag) return; const r = document.querySelector('main').getBoundingClientRect(); setSplit((e.clientX - r.left) / r.width * 100); };
+  sp.onpointerup = () => { if(drag){ drag = false; render(); } };
+  sp.onkeydown = e => { const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--split')); if(e.key === 'ArrowLeft') setSplit(cur - 2); if(e.key === 'ArrowRight') setSplit(cur + 2); };
+  const sv = +store.get('split', 55.5); if(isFinite(sv)) setSplit(sv);
+  let rt = null; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => render(), 120); });
+  const fromHash = () => { const hsh = location.hash.slice(1);
+    if(SCN_B[hsh]){ if(S.mode === 'B' && S.scnB === hsh && B) return; S.scnB = hsh; setMode('B'); }
+    else { if(S.mode === 'A' && S.scnA === hsh && A) return; if(SCN_A[hsh]) S.scnA = hsh; setMode('A'); } };
+  window.addEventListener('hashchange', fromHash); fromHash();
+}
+window.BPV = {S, SCN_A, SCN_B, computeA, trainB, setK, setMode, goRound, mae, get A(){return A;}, get B(){return B;}, get SC(){return SC;}, nSteps};
+init();
+</script>
+</body>
+</html>
