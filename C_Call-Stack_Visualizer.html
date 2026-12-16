@@ -2425,7 +2425,7 @@ function simulate(src, opts) {
   return run(prog, opts);
 }
 
-var API = { simulate: simulate, compile: compile, cPrintf: cPrintf, parseFormat: parseFormat, formatDouble: formatDouble, fltShort: fltShort, hex: hex, version: '1.4.4' };
+var API = { simulate: simulate, compile: compile, cPrintf: cPrintf, parseFormat: parseFormat, formatDouble: formatDouble, fltShort: fltShort, hex: hex, version: '1.4.5' };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else root.CStack = API;
 })(this);
@@ -3704,9 +3704,9 @@ function frameHtml(f, isTop, returning, pv, prev, showAddr, s, ghost, libWait) {
   h += '</table>';
   if (!f.cells.length) h += '<div class="empty">ไม่มีพารามิเตอร์และตัวแปร local</div>';
   if (!ghost) f.received.forEach(function (r) { h += '<div class="recv">↩ ได้รับ ' + esc(r) + '</div>'; });
-  if (returning && f.noReturn) h += '<div class="retrow">⮐ ค่าที่ส่งกลับ (return value): ไม่มี — จบโดยไม่ได้ return (ผู้เรียกไม่ได้ใช้ค่า)</div>';
+  if (returning && f.noReturn) h += '<div class="retrow">⮐ ค่าที่กำลังจะส่งกลับ (return value): ไม่มี — จบโดยไม่ได้ return (ผู้เรียกไม่ได้ใช้ค่า)</div>';
   else if (f.retVal !== undefined || (returning && f.retType === 'void')) {
-    h += '<div class="retrow">⮐ ค่าที่ส่งกลับ (return value): ' + (f.retType === 'void' ? 'ไม่มี (void)' : esc(fmtRet(f))) + '</div>';
+    h += '<div class="retrow">⮐ ค่าที่กำลังจะส่งกลับ (return value): ' + (f.retType === 'void' ? 'ไม่มี (void)' : esc(fmtRet(f))) + '</div>';
   }
   return h + '</div>';
 }

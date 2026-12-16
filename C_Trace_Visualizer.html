@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C Trace Visualizer · 01418113</title>
-<meta name="generator" content="C Trace Visualizer 1.2.5">
+<meta name="generator" content="C Trace Visualizer 1.2.6">
 <style>
 /* Sarabun font, embedded so every computer and projector shows the same text, also offline.
    Copyright 2018 The Sarabun Project Authors (https://github.com/cadsondemak/Sarabun)
@@ -6235,7 +6235,7 @@ function frameHTML(f, idx, isTop, st) {
   }
   if (!rows.length) rows.push('<div class="empty">ไม่มีพารามิเตอร์และตัวแปร local</div>');
   h += rows.join('');
-  if (returning) h += '<div class="vrow"><div class="vname">↩<span class="vt">ค่าที่ส่งกลับ</span></div><div><span class="cell">' + esc(f.retT ? valText(f.retT, f.ret) : '') + '</span></div></div>';
+  if (returning) h += '<div class="vrow"><div class="vname">↩<span class="vt">ค่าที่จะส่งกลับ</span></div><div><span class="cell">' + esc(f.retT ? valText(f.retT, f.ret) : '') + '</span></div></div>';
   return h + '</div></div>';
 }
 function valText(t, v) {
