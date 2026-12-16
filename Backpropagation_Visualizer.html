@@ -49,6 +49,25 @@ main{display:grid;grid-template-columns:minmax(0,var(--split)) 16px minmax(0,1fr
 .figbar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.45rem}
 .vbtn,.btn{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:.1rem .6rem;cursor:pointer;min-height:2rem;font-size:.88rem}
 .vbtn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* right-panel switch in mode B (ประสิทธิภาพ | การคำนวณ) */
+.rpbar{margin:0}
+.pvbtn{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:.1rem .8rem;cursor:pointer;min-height:2.1rem;font-size:.9rem}
+.pvbtn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* confusion matrix */
+.cm{border-collapse:separate;border-spacing:4px;font-size:.9rem;margin:.1rem 0 .4rem}
+.cm th{font-weight:600;color:var(--mut);font-size:.82rem;padding:.15rem .4rem;text-align:center}
+.cm th.rh{text-align:right}
+.cm td{padding:0}
+.cmc{width:100%;min-width:6.5rem;min-height:3.4rem;border:2px solid transparent;border-radius:8px;cursor:pointer;font:inherit;line-height:1.25;padding:.3rem .5rem}
+.cmc b{display:block;font-family:var(--mono);font-size:1.15rem}
+.cmc span{font-size:.78rem;color:var(--mut)}
+.cmc.ok{background:#e3f2e8}.cmc.bad{background:#fbe6e6}
+.cmc:hover{border-color:#9aa1ad}
+.cmc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+@media(max-width:600px){.cmc{min-width:0}.cm{border-spacing:3px}.cm th{font-size:.76rem;padding:.1rem .2rem}}
+.cm td.tot{font-family:var(--mono);font-size:.82rem;color:var(--mut);text-align:center}
+.cmm{display:grid;grid-template-columns:auto 1fr;gap:.15rem .6rem;font-size:.86rem;margin-top:.2rem}
+.cmm .k{font-weight:600}.cmm .v{font-family:var(--mono)}
 .grow{flex:1 1 auto}
 .lbl{font-size:.85rem;color:var(--mut)}
 .fig{position:relative;width:100%;aspect-ratio:16/10;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -57,8 +76,8 @@ main{display:grid;grid-template-columns:minmax(0,var(--split)) 16px minmax(0,1fr
 .fig canvas{width:100%;height:100%;display:block}
 #chartFig{aspect-ratio:16/7}
 .chead{display:flex;align-items:flex-start;gap:.5rem}.chead h2{flex:1 1 auto;margin-bottom:.4rem}
-.ctog{display:inline-flex;gap:.3rem;align-items:center;cursor:pointer;white-space:nowrap;padding-top:.1rem}
-#chartCard.off h2 .sub{display:none}#chartCard.off h2{margin:0}
+
+
 .wl{font-family:var(--mono)}
 #figDiag{aspect-ratio:1000/740!important}
 #calc{font-family:var(--mono);font-size:.9rem;overflow-x:auto}
@@ -110,6 +129,28 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#split{display:none}.col+.col{margin-top:.7rem}}
 @media(max-width:600px){:root{--fs:15px}.fig{aspect-ratio:1/1}#chartFig{aspect-ratio:16/8}}
 </style>
+
+<style id="fsxCss">
+/* ---------- full screen (shared by every visualizer) ---------- */
+.pb svg.fsxi{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pb.fsxb[aria-pressed=true]{background:#15203b;color:#fff;border-color:#15203b}
+.pb.fsxb .fsxOn{display:none}.pb.fsxb[aria-pressed=true] .fsxOn{display:inline}.pb.fsxb[aria-pressed=true] .fsxOff{display:none}
+#fsxTip{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:60;background:#000d;color:#fff;padding:.5rem .9rem;border-radius:8px;font-size:.9rem;max-width:min(38rem,92vw);text-align:center;pointer-events:none}
+/* figure mode: player + step caption on top, the picture fills the rest of the screen */
+body.fsx-fig{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body.fsx-fig>header,body.fsx-fig #split,body.fsx-fig #legend,body.fsx-fig main>.col~.col{display:none!important}
+body.fsx-fig #stick{flex:none;position:relative}
+body.fsx-fig main{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;padding:.5rem max(1vw,8px)!important}
+body.fsx-fig main>.col:first-of-type{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.5rem}
+body.fsx-fig main>.col:first-of-type>:not([data-fsx-panel]):not([data-fsx-keep]){display:none!important}
+body.fsx-fig [data-fsx-panel]{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0}
+body.fsx-fig [data-fsx-panel]>*{flex:none}
+body.fsx-fig [data-fsx-panel]>.fig{flex:1 1 0;min-height:8rem;aspect-ratio:auto!important;max-height:none!important;height:auto}
+body.fsx-fig [data-fsx-hide]{display:none!important}
+body.fsx-fig main{align-items:stretch!important}
+body.fsx-fig main>.col:first-of-type,body.fsx-fig [data-fsx-panel]{min-width:0;width:100%;align-self:stretch}
+body.fsx-fig [data-fsx-panel]>.fig{min-width:0;width:100%}
+</style>
 </head>
 <body>
 <header>
@@ -135,6 +176,8 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
     <select id="speed" aria-label="ความเร็ว" title="ความเร็วในการเล่น"></select>
     <div id="scrubWrap" title="ลากเพื่อไปยังขั้นที่ต้องการ"><input type="range" id="scrub" min="0" max="0" step="1" value="0" aria-label="เลื่อนเพื่อไปยังขั้นที่ต้องการ"></div>
     <span id="stepNo"></span>
+    <button class="pb fsxb" id="fsxFig" type="button" aria-pressed="false" title="ขยายรูปเต็มจอ พร้อมแถบเล่นและคำอธิบายขั้น (F)" aria-label="ขยายรูปเต็มจอ"><svg class="fsxi" viewBox="0 0 24 24" aria-hidden="true"><g class="fsxOff"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/></g><g class="fsxOn"><path d="M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5"/></g></svg></button>
+    <button class="pb fsxb" id="fsxPage" type="button" aria-pressed="false" title="เต็มจอทั้งหน้า: ซ่อนแถบของเบราว์เซอร์" aria-label="เต็มจอทั้งหน้า"><svg class="fsxi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></button>
     <button class="pb" id="fsDown" title="ตัวอักษรเล็กลง" aria-label="ตัวอักษรเล็กลง">A−</button>
     <button class="pb" id="fsUp" title="ตัวอักษรใหญ่ขึ้น" aria-label="ตัวอักษรใหญ่ขึ้น">A+</button>
     <button class="pb" id="helpBtn" title="วิธีใช้">วิธีใช้</button>
@@ -144,7 +187,7 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
 
 <main>
   <div class="col" id="left">
-    <section class="card">
+    <section class="card" data-fsx-panel>
       <div class="figbar">
         <span id="viewBtns">
           <button class="vbtn" data-v="diag" aria-pressed="true">แผนภาพ neuron</button>
@@ -161,11 +204,19 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
   </div>
   <div id="split" role="separator" aria-orientation="vertical" aria-label="ปรับความกว้างซ้าย/ขวา" tabindex="0"><span class="grip"></span></div>
   <div class="col" id="right">
+    <div class="figbar rpbar" id="rpBar" role="group" aria-label="สิ่งที่แสดงในแผงขวา" hidden>
+      <button class="pvbtn" data-p="perf" aria-pressed="true">ประสิทธิภาพ</button>
+      <button class="pvbtn" data-p="calc" aria-pressed="false">การคำนวณ</button>
+    </div>
     <section class="card" id="chartCard" hidden>
-      <div class="chead"><h2 id="chartTitle"></h2><label class="lbl ctog"><input type="checkbox" id="showChart" checked> แสดงกราฟ</label></div>
+      <h2 id="chartTitle"></h2>
       <div id="chartFig" class="fig"><canvas id="ch" aria-label="กราฟ loss และ accuracy"></canvas></div>
     </section>
-    <section class="card">
+    <section class="card" id="cmCard" hidden>
+      <h2>confusion matrix <span class="sub" id="cmSub"></span></h2>
+      <div id="cmBody"></div>
+    </section>
+    <section class="card" id="calcCard">
       <h2>การคำนวณในขั้นนี้ <span class="sub" id="calcSub"></span></h2>
       <div id="calc"></div>
     </section>
@@ -174,7 +225,7 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
       <div id="figMini" class="fig" style="aspect-ratio:16/8"></div>
     </section>
     <section class="card" id="valCard">
-      <h2>ค่าในแต่ละชั้น <span class="sub">ช่องสีเหลือง = δ ที่รู้แล้ว</span></h2>
+      <h2 id="valTitle">ค่าในแต่ละชั้น <span class="sub">ช่องสีเหลือง = δ ที่รู้แล้ว</span></h2>
       <div style="overflow-x:auto"><table class="vt" id="valTab"></table></div>
     </section>
     <section class="card" id="setA" hidden>
@@ -207,8 +258,8 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
     <h2 id="helpT" style="margin:0 0 .3rem">วิธีใช้</h2>
     <h3>สองโหมด</h3>
     <ul>
-      <li><b>A · Backward pass ทีละขั้น</b>: ข้อมูลหนึ่งตัวอย่าง คำนวณ forward ให้เห็นก่อน (สัปดาห์ 2) แล้วย้อนจาก output กลับไปทีละชั้นตามสไลด์หน้า 17–28 จากนั้นปรับ W แล้ววนรอบใหม่ (ค่าเริ่มต้น 10 รอบ ปุ่ม ◀ รอบ / รอบ ▶ หรือ PageUp / PageDown) ตัวเลขบนเส้นคือค่าน้ำหนักตลอดเวลา และกราฟด้านขวาแสดง loss กับ MAE (ทำนายห่างจากค่าจริงเฉลี่ยเท่าไร) ทุกครั้งที่อัปเดต มีสองตัวอย่าง: โครงข่าย 3-4-4-3 ของสไลด์ (output แบบเส้นตรง loss ½(ŷ − y)²) และโครงข่ายรูปแบบเดียวกับการบ้าน 3 (2 → 3 → 1, σ ทั้งสองชั้น, log loss)</li>
-      <li><b>B · ฝึกโครงข่าย</b>: โครงข่ายรูปแบบเดียวกับการบ้าน 3 ฝึกด้วย gradient descent ทั้งชุดข้อมูล (full batch) ดูเส้นแบ่งบนระนาบเปลี่ยนไปทีละ epoch พร้อมกราฟ loss และ accuracy ข้อมูลมีสามชุด: จุดในรูปข้าวหลามตัด (สร้างแบบเดียวกับการบ้าน 3 แต่ใช้รูปอื่น), เพนกวินจริง (Chinstrap หรือไม่) และรูปแบบ XOR สังเคราะห์</li>
+      <li><b>A · Backward pass ทีละขั้น</b>: ข้อมูลหนึ่งตัวอย่าง คำนวณ forward ให้เห็นก่อน (สัปดาห์ 2) แล้วย้อนจาก output กลับไปทีละชั้นตามสไลด์หน้า 17–28 จากนั้นปรับ W แล้ววนรอบใหม่ (ค่าเริ่มต้น 10 รอบ ปุ่ม ◀ รอบ / รอบ ▶ หรือ PageUp / PageDown) ตัวเลขบนเส้นคือค่าน้ำหนักตลอดเวลา และแผงขวาแสดงการคำนวณของขั้นนั้น มีสองตัวอย่าง: โครงข่าย 3-4-4-3 ของสไลด์ (output แบบเส้นตรง loss ½(ŷ − y)²) และโครงข่ายรูปแบบเดียวกับการบ้าน 3 (2 → 3 → 1, σ ทั้งสองชั้น, log loss)</li>
+      <li><b>B · ฝึกโครงข่าย</b>: โครงข่ายรูปแบบเดียวกับการบ้าน 3 ฝึกด้วย gradient descent ทั้งชุดข้อมูล (full batch) ดูเส้นแบ่งบนระนาบเปลี่ยนไปทีละ epoch แผงขวามีสองแบบ: <b>ประสิทธิภาพ</b> (เริ่มต้น) แสดงกราฟ loss และ accuracy, confusion matrix ของ epoch ที่ดูอยู่ พร้อม precision, recall, F1 (คลิกช่องในตารางเพื่อไฮไลต์จุดเหล่านั้นบนระนาบ คลิกซ้ำเพื่อเลิก) และ <b>การคำนวณ</b> แสดง forward, backward และการปรับน้ำหนักของ epoch นั้น ข้อมูลมีสามชุด: จุดในรูปข้าวหลามตัด (สร้างแบบเดียวกับการบ้าน 3 แต่ใช้รูปอื่น), เพนกวินจริง (Chinstrap หรือไม่) และรูปแบบ XOR สังเคราะห์</li>
     </ul>
     <h3>สีของขั้น (โหมด A)</h3>
     <ul>
@@ -236,6 +287,8 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
     </ul>
     <h3>ปุ่มลัด</h3>
     <p><kbd>←</kbd> <kbd>→</kbd> ทีละขั้น · <kbd>PageUp</kbd> <kbd>PageDown</kbd> ทีละรอบ (โหมด A) · <kbd>Space</kbd> เล่น/หยุด · <kbd>Home</kbd> <kbd>End</kbd> ขั้นแรก/สุดท้าย · <kbd>Esc</kbd> ปิดหน้านี้</p>
+    <h3>เต็มจอ</h3>
+    <p><b>ขยายรูป</b> (<kbd>F</kbd>): รูปขยายเต็มจอ พร้อมแถบเล่นและคำอธิบายขั้นด้านบน แผงอื่นซ่อนไว้ชั่วคราว ค่าที่ตั้งและมุมมองยังอยู่ครบ กด <kbd>F</kbd> หรือ <kbd>Esc</kbd> หรือกดปุ่มเดิมอีกครั้งเพื่อกลับ · <b>เต็มจอ</b>: ทั้งหน้าเต็มจอ ซ่อนแถบของเบราว์เซอร์ กดปุ่มเดิมหรือ <kbd>Esc</kbd> เพื่อออก ถ้าเบราว์เซอร์ไม่อนุญาต (เช่น หน้าที่เปิดอยู่ในกรอบของเว็บอื่น) ใช้ <kbd>F11</kbd> แทนได้</p>
     <p style="text-align:right;margin-top:.8rem"><button class="btn" id="helpClose">ปิด</button></p>
   </div>
 </div>
@@ -389,7 +442,8 @@ function predB(W1, W2, z){ const a = W1 ? W1.map(w => sig(w[0] * z[0] + w[1] * z
 
 /* ============================================================ state */
 const S = {mode:'A', scnA:'a-3443', scnB:'b-diamond', view:store.get('view', 'diag'), k:0, steps:[], playing:false, timer:null,
-           fs:+store.get('fs', 16), speedA:+store.get('spdA', 2), speedB:+store.get('spdB', 3), hid:store.get('hid', '1') === '1', chart:store.get('chart', '1') === '1'};
+           fs:+store.get('fs', 16), speedA:+store.get('spdA', 2), speedB:+store.get('spdB', 3), hid:store.get('hid', '1') === '1',
+           rp:'perf', cmSel:null};   // rp = mode B right panel: 'perf' (default on every load) or 'calc'; cmSel = highlighted confusion cell 'yq'
 const SPEED_A = [{l:'ช้ามาก', ms:3200}, {l:'ช้า', ms:2200}, {l:'ปกติ', ms:1500}, {l:'เร็ว', ms:900}, {l:'เร็วมาก', ms:450}];
 const SPEED_B = [{l:'1 epoch/ขั้น', n:1}, {l:'5 epoch/ขั้น', n:5}, {l:'10 epoch/ขั้น', n:10}, {l:'20 epoch/ขั้น', n:20}, {l:'50 epoch/ขั้น', n:50}];
 const H_OPTS = [0, 2, 3, 4, 6, 8], LR_OPTS = [0.3, 1, 3, 5, 10], EP_OPTS = [500, 1000, 2000, 3000, 5000];
@@ -674,16 +728,22 @@ function planeB(){
     });
     c.restore();
   }
-  // points
-  for(const p of B.pts){
-    const x = X(p.raw[0]), y = Y(p.raw[1]), pr = predB(W1, W2, p.z), ok = (pr > .5 ? 1 : 0) === p.y;
+  // points (with a confusion cell chosen: the other points fade, the chosen ones are drawn last with a ring)
+  const sel = S.cmSel, drawPt = (p, pr, on) => {
+    const x = X(p.raw[0]), y = Y(p.raw[1]), ok = (pr > .5 ? 1 : 0) === p.y;
+    c.globalAlpha = sel && !on ? .18 : 1;
     c.fillStyle = p.y ? '#c2571a' : '#2457a6'; c.strokeStyle = ok ? '#ffffff' : '#c53030'; c.lineWidth = ok ? 1 : 2;
     c.beginPath();
     if(p.sp === 1){ c.rect(x - 3.6, y - 3.6, 7.2, 7.2); }
     else if(p.sp === 2){ c.moveTo(x, y - 4.6); c.lineTo(x + 4.2, y + 3.2); c.lineTo(x - 4.2, y + 3.2); c.closePath(); }
     else c.arc(x, y, 3.6, 0, 7);
     c.fill(); c.stroke();
-  }
+    if(on){ c.beginPath(); c.arc(x, y, 7.5, 0, 7); c.strokeStyle = '#15203b'; c.lineWidth = 1.8; c.stroke(); }
+  };
+  const later = [];
+  for(const p of B.pts){ const pr = predB(W1, W2, p.z), on = !!sel && (p.y + '' + (pr > .5 ? 1 : 0)) === sel; if(on) later.push([p, pr]); else drawPt(p, pr, false); }
+  for(const [p, pr] of later) drawPt(p, pr, true);
+  c.globalAlpha = 1;
   // axes
   c.strokeStyle = '#5b6475'; c.lineWidth = 1; c.strokeRect(ml, mt, pw, ph);
   c.fillStyle = '#5b6475'; c.font = '12px ' + getComputedStyle(document.body).fontFamily; c.textAlign = 'center';
@@ -758,6 +818,27 @@ function miniB(){
   o += `<text x="${(xs[0] + xs[1]) / 2}" y="22" text-anchor="middle" font-size="15" font-family="var(--mono)" fill="#1f3b73">${h ? 'W⁽¹⁾ ' + h + '×3' : 'W 1×3'}</text>`;
   if(h) o += `<text x="${(xs[1] + xs[2]) / 2}" y="22" text-anchor="middle" font-size="15" font-family="var(--mono)" fill="#1f3b73">W⁽²⁾ 1×${h}</text>`;
   return o + '</svg>';
+}
+function cmCounts(){   // m[y][q]: y = true class, q = predicted class (ŷ > 0.5 → 1, same rule as accuracy)
+  const e = S.k, W1 = B.H.W1[e], W2 = B.H.W2[e], m = [[0, 0], [0, 0]];
+  for(const p of B.pts) m[p.y][predB(W1, W2, p.z) > .5 ? 1 : 0]++;
+  return m;
+}
+function cmB(){
+  const sc = SCN_B[S.scnB], m = cmCounts(), n = B.pts.length, TN = m[0][0], FP = m[0][1], FN = m[1][0], TP = m[1][1];
+  const c0 = esc(sc.cls[0]), c1 = esc(sc.cls[1]), cn = [c0, c1];
+  const pc = v => isFinite(v) ? (v * 100).toFixed(1) + '%' : '–';
+  const cell = (y, q) => { const v = m[y][q], rt = m[y][0] + m[y][1], k = y + '' + q;
+    return `<td><button type="button" class="cmc ${y === q ? 'ok' : 'bad'}" data-k="${k}" aria-pressed="${S.cmSel === k}" title="จริงเป็น ${cn[y]} ทายว่า ${cn[q]} (${y === q ? 'ทายถูก' : 'ทายผิด'}) · คลิกเพื่อไฮไลต์จุดเหล่านี้บนระนาบ คลิกซ้ำเพื่อเลิก"><b>${v}</b><span>${pc(rt ? v / rt : NaN)} ของแถว</span></button></td>`; };
+  const P = TP + FP ? TP / (TP + FP) : NaN, R = TP + FN ? TP / (TP + FN) : NaN, F1 = P + R > 0 ? 2 * P * R / (P + R) : NaN;
+  return `<table class="cm"><tr><th></th><th>ทาย: ${c0}</th><th>ทาย: ${c1}</th><th>รวม</th></tr>
+    <tr><th class="rh">จริง: ${c0}</th>${cell(0, 0)}${cell(0, 1)}<td class="tot">${TN + FP}</td></tr>
+    <tr><th class="rh">จริง: ${c1}</th>${cell(1, 0)}${cell(1, 1)}<td class="tot">${FN + TP}</td></tr></table>
+    <div class="cmm"><span class="k">accuracy</span><span class="v">(${TN} + ${TP}) / ${n} = ${pc((TN + TP) / n)}</span>
+    <span class="k">precision</span><span class="v">${TP} / (${TP} + ${FP}) = ${pc(P)}</span>
+    <span class="k">recall</span><span class="v">${TP} / (${TP} + ${FN}) = ${pc(R)}</span>
+    <span class="k">F1</span><span class="v">2PR / (P + R) = ${pc(F1)}</span></div>
+    <div class="note" style="margin-top:.35rem">precision และ recall คิดสำหรับคลาส “${c1}” · precision = ในจุดที่ทายว่า ${c1} ทายถูกกี่ส่วน · recall = ใน ${c1} จริงทั้งหมด ทายเจอกี่ส่วน · F1 = ค่าเฉลี่ยฮาร์มอนิกของ precision และ recall${TP + FP ? '' : ' · epoch นี้ยังไม่ทายว่าเป็น ' + c1 + ' เลย precision และ F1 จึงยังหาค่าไม่ได้'}</div>`;
 }
 function capB(){
   const e = S.k, Hh = B.H, E = Hh.J.length - 1, acc = (Hh.acc[e] * 100).toFixed(1);
@@ -843,7 +924,7 @@ function loadB(keepSettings){
   let seed = parseInt($('seedIn').value, 10); if(!isFinite(seed)) seed = 12345; $('seedIn').value = seed;
   const pts = sc.pts();
   document.body.classList.add('busy');
-  B = {pts, h, lr, seed, H:trainB(pts, h, lr, ep, seed)};
+  B = {pts, h, lr, seed, H:trainB(pts, h, lr, ep, seed)}; S.cmSel = null;
   document.body.classList.remove('busy');
   S.k = 0;
   $('setNote').textContent = sc.note + (h === 0 ? ' · ตอนนี้ไม่มีชั้นซ่อน (ŷ = σ(W x) เหมือน logistic regression)' : '') + ' · เหมือนการบ้าน 3: σ ทั้งสองชั้น, log loss เฉลี่ย, ไม่มี bias ที่ output, น้ำหนักเริ่มต้นสุ่มในช่วง −1 ถึง 1';
@@ -857,7 +938,7 @@ function setMode(m){
 }
 function legend(){
   if(S.mode === 'A') return '<b>แผนภาพ:</b> ตัวเลขในวงกลม = a ของ neuron (คำนวณ forward แล้ว) · ป้ายสีเหลือง = δ = ∂J/∂z · เส้นสีเหลือง = กำลังส่ง δ ย้อนผ่านน้ำหนักชุดนั้น · เส้นสีเขียว = ได้ ∂J/∂W แล้ว ความหนา ∝ |∂J/∂w| · ตัวเลขบนเส้น = ค่าน้ำหนัก w (บนเส้นประ = b) ขั้นปรับน้ำหนักแสดงค่าใหม่สีม่วง ▲ เพิ่ม ▼ ลด · สี่เหลี่ยม 1 สีครีม = ค่าคงที่ที่คูณกับ b (เส้นประ) · วงกลมสีเข้มขวาสุด = ค่าจริง y';
-  return '<b>ระนาบ:</b> พื้นสีส้ม = ŷ > 0.5 (ทำนายว่า ' + esc(SCN_B[S.scnB].cls[1]) + ') · พื้นสีฟ้า = ŷ < 0.5 · เส้นทึบสีดำ = เส้นแบ่ง ŷ = 0.5 · เส้นประสีม่วง = z = 0 ของ neuron ชั้นซ่อนแต่ละตัว' + (SCN_B[S.scnB].truth ? ' · เส้นจุดสีเทา = ขอบรูปจริง' : '') + ' · จุดสีส้ม/ฟ้า = คลาสจริง ขอบสีแดง = ทำนายผิด' + (S.scnB === 'b-peng' ? ' · ● Adelie ■ Gentoo ▲ Chinstrap' : '');
+  return '<b>ระนาบ:</b> พื้นสีส้ม = ŷ > 0.5 (ทำนายว่า ' + esc(SCN_B[S.scnB].cls[1]) + ') · พื้นสีฟ้า = ŷ < 0.5 · เส้นทึบสีดำ = เส้นแบ่ง ŷ = 0.5 · เส้นประสีม่วง = z = 0 ของ neuron ชั้นซ่อนแต่ละตัว' + (SCN_B[S.scnB].truth ? ' · เส้นจุดสีเทา = ขอบรูปจริง' : '') + ' · จุดสีส้ม/ฟ้า = คลาสจริง ขอบสีแดง = ทำนายผิด' + (S.cmSel ? ' · จุดที่มีวงล้อม = ช่องที่เลือกใน confusion matrix' : '') + (S.scnB === 'b-peng' ? ' · ● Adelie ■ Gentoo ▲ Chinstrap' : '');
 }
 function render(){
   const isA = S.mode === 'A', n = nSteps();
@@ -866,7 +947,10 @@ function render(){
   if(isA){ $('prevRBtn').disabled = S.k === 0; $('nextRBtn').disabled = S.k >= n - 1; }
   $('backBtn').disabled = $('firstBtn').disabled = S.k === 0; $('fwdBtn').disabled = $('lastBtn').disabled = S.k >= n - 1;
   $('viewBtns').hidden = !isA; $('planeBar').hidden = isA; $('hidLinesLab').hidden = isA || B.h === 0;
-  $('chartCard').hidden = false; $('chartFig').hidden = !S.chart; $('chartCard').classList.toggle('off', !S.chart); $('miniCard').hidden = isA; $('setB').hidden = isA; $('setA').hidden = !isA;
+  const perf = !isA && S.rp === 'perf';   // mode A: calculation only (no chart); mode B: ประสิทธิภาพ or การคำนวณ
+  $('rpBar').hidden = isA; document.querySelectorAll('.pvbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.rp));
+  $('chartCard').hidden = !perf; $('cmCard').hidden = !perf; $('calcCard').hidden = perf; $('miniCard').hidden = isA || perf;
+  $('valCard').hidden = !isA && !perf; $('setB').hidden = isA; $('setA').hidden = !isA;
   document.querySelectorAll('.rbtn').forEach(b => b.hidden = !isA);
   $('figPlane').hidden = isA; $('figDiag').hidden = !isA || S.view !== 'diag'; $('figMat').hidden = !isA || S.view !== 'mat';
   document.querySelectorAll('.vbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
@@ -877,14 +961,17 @@ function render(){
     $('badge').textContent = bd; $('capText').textContent = tx;
     if(S.view === 'diag') $('figDiag').innerHTML = diagramA(); else $('figMat').innerHTML = matViewA();
     $('calc').innerHTML = calcA(); $('calcSub').textContent = sc.loss === 'mse' ? 'ตัวอย่าง regression ของสไลด์' : 'รูปแบบการบ้าน 3';
-    $('valTab').innerHTML = valTabA();
-    $('chartTitle').innerHTML = 'loss และ MAE ตามรอบการอัปเดต <span class="sub"><span style="color:#c2571a">━ loss ' + (sc.loss === 'mse' ? 'J = ½Σ(ŷ − y)²' : 'J = −(y ln ŷ + (1 − y) ln(1 − ŷ))') + ' (แกนซ้าย ใช้ปรับน้ำหนัก)</span> · <span style="color:#2f8a4a">━ MAE = ค่าเฉลี่ยของ |ŷ − y| (แกนขวา ใช้ดูผล ไม่ได้ใช้ปรับน้ำหนัก)</span> · จุดใหม่ขึ้นเมื่อ forward ได้ loss ใหม่</span>';
-    if(S.chart) chartA();
+    $('valTab').innerHTML = valTabA(); $('valTitle').innerHTML = 'ค่าในแต่ละชั้น <span class="sub">ช่องสีเหลือง = δ ที่รู้แล้ว</span>';
   } else {
     const [bd, tx] = capB(); desc.className = ''; $('badge').textContent = bd; $('capText').textContent = tx;
     $('planeBar').textContent = SCN_B[S.scnB].cls[1] + ' (ส้ม) เทียบกับ ' + SCN_B[S.scnB].cls[0] + ' (ฟ้า)';
-    planeB(); if(S.chart) chartB(); $('figMini').innerHTML = miniB(); $('calc').innerHTML = calcB(); $('calcSub').textContent = 'epoch ' + S.k + ' (ทั้งชุดข้อมูล)';
-    $('valTab').innerHTML = valTabB();
+    planeB();
+    if(perf){
+      chartB(); const fk = document.activeElement && document.activeElement.classList.contains('cmc') ? document.activeElement.dataset.k : null;
+      $('cmBody').innerHTML = cmB(); if(fk){ const b = $('cmBody').querySelector(`[data-k="${fk}"]`); if(b) b.focus(); }
+      $('cmSub').textContent = 'epoch ' + S.k + ' · ทายว่าเป็น ' + SCN_B[S.scnB].cls[1] + ' เมื่อ ŷ > 0.5 · วัดบนข้อมูลที่ใช้ฝึก';
+      $('valTab').innerHTML = valTabB(); $('valTitle').innerHTML = 'สรุปตาม epoch';
+    } else { $('figMini').innerHTML = miniB(); $('calc').innerHTML = calcB(); $('calcSub').textContent = 'epoch ' + S.k + ' (ทั้งชุดข้อมูล)'; }
     $('chartTitle').innerHTML = 'loss และ accuracy ตาม epoch <span class="sub"><span style="color:#c2571a">━ loss J = log loss เฉลี่ย (แกนซ้าย ใช้ปรับน้ำหนัก)</span> · <span style="color:#2f8a4a">━ accuracy (แกนขวา ใช้ดูผล)</span> · เส้นแนวตั้ง = epoch ที่กำลังดู</span>';
   }
   $('legend').innerHTML = legend();
@@ -911,7 +998,8 @@ function init(){
   $('fsUp').onclick = () => { S.fs = Math.min(22, S.fs + 1); store.set('fs', S.fs); document.documentElement.style.setProperty('--fs', S.fs + 'px'); render(); };
   $('fsDown').onclick = () => { S.fs = Math.max(12, S.fs - 1); store.set('fs', S.fs); document.documentElement.style.setProperty('--fs', S.fs + 'px'); render(); };
   document.querySelectorAll('.vbtn').forEach(b => b.onclick = () => { S.view = b.dataset.v; store.set('view', S.view); render(); });
-  $('showChart').checked = S.chart; $('showChart').onchange = e => { S.chart = e.target.checked; store.set('chart', S.chart ? '1' : '0'); e.target.blur(); render(); };
+  document.querySelectorAll('.pvbtn').forEach(b => b.onclick = () => { S.rp = b.dataset.p; render(); });
+  $('cmBody').onclick = e => { const b = e.target.closest('.cmc'); if(!b) return; S.cmSel = S.cmSel === b.dataset.k ? null : b.dataset.k; render(); };
   $('hidLines').checked = S.hid; $('hidLines').onchange = e => { S.hid = e.target.checked; store.set('hid', S.hid ? '1' : '0'); render(); };
   const retrain = () => { stop(); loadB(true); render(); };
   ['hSel','lrSel','epSel'].forEach(id => $(id).onchange = retrain); $('trainBtn').onclick = retrain;
@@ -946,6 +1034,42 @@ function init(){
 }
 window.BPV = {S, SCN_A, SCN_B, computeA, trainB, setK, setMode, goRound, mae, get A(){return A;}, get B(){return B;}, get SC(){return SC;}, nSteps};
 init();
+</script>
+
+<script id="fsxJs">
+/* ---------- full screen (shared by every visualizer) ----------
+   "ขยายรูป" (F): body.fsx-fig lays the page out as player + caption + picture, and asks the browser for
+   full screen too; if the browser refuses (e.g. inside an iframe without allow=fullscreen) the picture still
+   fills the window. "เต็มจอ": plain browser full screen of the whole page. Every redraw goes through a
+   window resize event, which each tool already handles (ResizeObserver or a resize listener). */
+(()=>{const d=document,b=d.body,$=id=>d.getElementById(id),bFig=$('fsxFig'),bPage=$('fsxPage');if(!bFig||!bPage)return;
+const fsEl=()=>d.fullscreenElement||d.webkitFullscreenElement||null;
+const reqFS=()=>{const e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return Promise.reject(new Error('no API'));
+  try{const r=f.call(e);return r&&r.then?r:new Promise((ok,no)=>setTimeout(()=>fsEl()?ok():no(new Error('refused')),300))}catch(x){return Promise.reject(x)}};
+const exitFS=()=>{const f=d.exitFullscreen||d.webkitExitFullscreen;if(f&&fsEl())try{const r=f.call(d);if(r&&r.catch)r.catch(()=>{})}catch(x){}};
+let own=false,sy=0,tipT=0;
+const tip=m=>{let t=$('fsxTip');if(!t){t=d.createElement('div');t.id='fsxTip';t.setAttribute('role','status');b.appendChild(t)}
+  t.textContent=m;t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>{t.hidden=true},5000)};
+const isFig=()=>b.classList.contains('fsx-fig');
+const relayout=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))));
+const sync=()=>{const f=isFig(),p=!!fsEl();
+  bFig.setAttribute('aria-pressed',f);bFig.title=f?'กลับสู่หน้าปกติ (F หรือ Esc)':'ขยายรูปเต็มจอ พร้อมแถบเล่นและคำอธิบายขั้น (F)';
+  bPage.setAttribute('aria-pressed',p);bPage.title=p?'ออกจากเต็มจอ (Esc)':'เต็มจอทั้งหน้า: ซ่อนแถบของเบราว์เซอร์'};
+const setFig=on=>{on=!!on;if(on===isFig())return;
+  if(on){sy=window.scrollY;b.classList.add('fsx-fig');window.scrollTo(0,0);
+    if(!fsEl()){own=true;reqFS().catch(()=>{own=false;tip('ขยายรูปเต็มหน้าต่างแล้ว · เบราว์เซอร์ไม่อนุญาตให้หน้านี้ซ่อนแถบของเบราว์เซอร์ กด F11 ถ้าต้องการเต็มจอจริง')})}}
+  else{b.classList.remove('fsx-fig');if(own){own=false;exitFS()}requestAnimationFrame(()=>window.scrollTo(0,sy))}
+  sync();relayout()};
+bFig.onclick=()=>setFig(!isFig());
+bPage.onclick=()=>{if(fsEl()){own=false;exitFS()}else reqFS().then(sync,()=>tip('เบราว์เซอร์ไม่อนุญาตให้หน้านี้เปิดเต็มจอ · กด F11 แทนได้ หรือเปิดไฟล์ในแท็บของตัวเอง'))};
+const onFS=()=>{if(!fsEl()&&own){own=false;setFig(false)}sync();relayout()};
+d.addEventListener('fullscreenchange',onFS);d.addEventListener('webkitfullscreenchange',onFS);
+d.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const h=$('help');if(h&&!h.hidden)return;
+  const t=e.target;if(t.isContentEditable||/^(TEXTAREA|SELECT)$/.test(t.tagName)||(t.tagName==='INPUT'&&!/^(checkbox|radio|range|button)$/.test(t.type)))return;
+  if(e.code==='KeyF'){e.preventDefault();if(!e.repeat)setFig(!isFig())}
+  else if(e.key==='Escape'&&isFig()){e.preventDefault();setFig(false)}});
+sync();window.FSX={setFig,get fig(){return isFig()},get full(){return !!fsEl()}};
+})();
 </script>
 </body>
 </html>

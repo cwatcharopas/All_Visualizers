@@ -140,6 +140,28 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
 @media(max-width:600px){:root{--fs:15px}#stepNo{min-width:6rem}.fig{aspect-ratio:1/1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+
+<style id="fsxCss">
+/* ---------- full screen (shared by every visualizer) ---------- */
+.pb svg.fsxi{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pb.fsxb[aria-pressed=true]{background:#15203b;color:#fff;border-color:#15203b}
+.pb.fsxb .fsxOn{display:none}.pb.fsxb[aria-pressed=true] .fsxOn{display:inline}.pb.fsxb[aria-pressed=true] .fsxOff{display:none}
+#fsxTip{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:60;background:#000d;color:#fff;padding:.5rem .9rem;border-radius:8px;font-size:.9rem;max-width:min(38rem,92vw);text-align:center;pointer-events:none}
+/* figure mode: player + step caption on top, the picture fills the rest of the screen */
+body.fsx-fig{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body.fsx-fig>header,body.fsx-fig #split,body.fsx-fig #legend,body.fsx-fig main>.col~.col{display:none!important}
+body.fsx-fig #stick{flex:none;position:relative}
+body.fsx-fig main{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;padding:.5rem max(1vw,8px)!important}
+body.fsx-fig main>.col:first-of-type{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.5rem}
+body.fsx-fig main>.col:first-of-type>:not([data-fsx-panel]):not([data-fsx-keep]){display:none!important}
+body.fsx-fig [data-fsx-panel]{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0}
+body.fsx-fig [data-fsx-panel]>*{flex:none}
+body.fsx-fig [data-fsx-panel]>.fig{flex:1 1 0;min-height:8rem;aspect-ratio:auto!important;max-height:none!important;height:auto}
+body.fsx-fig [data-fsx-hide]{display:none!important}
+body.fsx-fig main{align-items:stretch!important}
+body.fsx-fig main>.col:first-of-type,body.fsx-fig [data-fsx-panel]{min-width:0;width:100%;align-self:stretch}
+body.fsx-fig [data-fsx-panel]>.fig{min-width:0;width:100%}
+</style>
 </head>
 <body>
 <header>
@@ -168,6 +190,8 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
     <button class="pb" id="fastBtn" title="เร็วขึ้น (+)" aria-label="เร็วขึ้น"></button>
     <div id="scrubWrap" title="ลากเพื่อไปยังขั้นที่ต้องการ · ขีดใต้แถบ = จุดเริ่มของแต่ละชั้น"><input type="range" id="scrub" min="0" max="0" step="1" value="0" aria-label="เลื่อนเพื่อไปยังขั้นที่ต้องการ"><div id="ticks" aria-hidden="true"></div></div>
     <span id="stepNo"></span>
+    <button class="pb fsxb" id="fsxFig" type="button" aria-pressed="false" title="ขยายรูปเต็มจอ พร้อมแถบเล่นและคำอธิบายขั้น (F)" aria-label="ขยายรูปเต็มจอ"><svg class="fsxi" viewBox="0 0 24 24" aria-hidden="true"><g class="fsxOff"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/></g><g class="fsxOn"><path d="M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5"/></g></svg></button>
+    <button class="pb fsxb" id="fsxPage" type="button" aria-pressed="false" title="เต็มจอทั้งหน้า: ซ่อนแถบของเบราว์เซอร์" aria-label="เต็มจอทั้งหน้า"><svg class="fsxi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></button>
     <button class="pb" id="fsDown" title="ตัวอักษรเล็กลง" aria-label="ตัวอักษรเล็กลง">A−</button>
     <button class="pb" id="fsUp" title="ตัวอักษรใหญ่ขึ้น" aria-label="ตัวอักษรใหญ่ขึ้น">A+</button>
     <button class="pb" id="helpBtn" title="วิธีใช้">วิธีใช้</button>
@@ -177,7 +201,7 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
 
 <main>
   <div class="col" id="left">
-    <section class="card">
+    <section class="card" data-fsx-panel>
       <div class="figbar">
         <button class="vbtn" data-v="diag" aria-pressed="true">แผนภาพ neuron</button>
         <button class="vbtn" data-v="mat" aria-pressed="false">เมทริกซ์</button>
@@ -199,7 +223,7 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
       </div>
       <div id="hint"></div>
     </section>
-    <section class="card" id="planeOpts" hidden>
+    <section class="card" id="planeOpts" data-fsx-keep hidden>
       <div class="row" style="margin:0">
         <label><input type="checkbox" id="hidLines" checked> แสดงเส้น z = 0 ของ neuron ชั้นซ่อนชั้นแรก</label>
         <span id="accText" class="lbl"></span>
@@ -300,6 +324,8 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;paddi
       <li>ลากเส้นแบ่งกลางหน้าเพื่อปรับความกว้างซ้าย/ขวา ดับเบิลคลิกเพื่อคืนค่า</li>
       <li>แก้ข้อมูลหรือน้ำหนักแล้ว ระบบคำนวณใหม่และคงขั้นเดิมไว้ ลิงก์ของหน้า (#…) เปิดสถานการณ์เดิมได้</li>
     </ul>
+    <h3>เต็มจอ</h3>
+    <p><b>ขยายรูป</b> (<kbd>F</kbd>): รูปขยายเต็มจอ พร้อมแถบเล่นและคำอธิบายขั้นด้านบน แผงอื่นซ่อนไว้ชั่วคราว ค่าที่ตั้งและมุมมองยังอยู่ครบ กด <kbd>F</kbd> หรือ <kbd>Esc</kbd> หรือกดปุ่มเดิมอีกครั้งเพื่อกลับ · <b>เต็มจอ</b>: ทั้งหน้าเต็มจอ ซ่อนแถบของเบราว์เซอร์ กดปุ่มเดิมหรือ <kbd>Esc</kbd> เพื่อออก ถ้าเบราว์เซอร์ไม่อนุญาต (เช่น หน้าที่เปิดอยู่ในกรอบของเว็บอื่น) ใช้ <kbd>F11</kbd> แทนได้</p>
     <p style="text-align:right"><button class="btn" id="helpClose">ปิด</button></p>
   </div>
 </div>
@@ -824,6 +850,42 @@ S.wlab=store.get('wlab2',false);$('#wlabSw').checked=S.wlab;$('#wlabSw').onchang
 S.pre=store.get('pre',true);$('#preSw').checked=S.pre;setSpeed(store.get('speed',1));setPlayBtn();S.fs=store.get('fs',0);if(S.fs)setFs(S.fs);
 window.NNV={S,forward,load:loadScn,go,setView,scenarios:()=>SCN.map(s=>s.id),evalOut,rerun};
 loadScn(((location.hash||'').slice(1))||'a-neuron');
+</script>
+
+<script id="fsxJs">
+/* ---------- full screen (shared by every visualizer) ----------
+   "ขยายรูป" (F): body.fsx-fig lays the page out as player + caption + picture, and asks the browser for
+   full screen too; if the browser refuses (e.g. inside an iframe without allow=fullscreen) the picture still
+   fills the window. "เต็มจอ": plain browser full screen of the whole page. Every redraw goes through a
+   window resize event, which each tool already handles (ResizeObserver or a resize listener). */
+(()=>{const d=document,b=d.body,$=id=>d.getElementById(id),bFig=$('fsxFig'),bPage=$('fsxPage');if(!bFig||!bPage)return;
+const fsEl=()=>d.fullscreenElement||d.webkitFullscreenElement||null;
+const reqFS=()=>{const e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return Promise.reject(new Error('no API'));
+  try{const r=f.call(e);return r&&r.then?r:new Promise((ok,no)=>setTimeout(()=>fsEl()?ok():no(new Error('refused')),300))}catch(x){return Promise.reject(x)}};
+const exitFS=()=>{const f=d.exitFullscreen||d.webkitExitFullscreen;if(f&&fsEl())try{const r=f.call(d);if(r&&r.catch)r.catch(()=>{})}catch(x){}};
+let own=false,sy=0,tipT=0;
+const tip=m=>{let t=$('fsxTip');if(!t){t=d.createElement('div');t.id='fsxTip';t.setAttribute('role','status');b.appendChild(t)}
+  t.textContent=m;t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>{t.hidden=true},5000)};
+const isFig=()=>b.classList.contains('fsx-fig');
+const relayout=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))));
+const sync=()=>{const f=isFig(),p=!!fsEl();
+  bFig.setAttribute('aria-pressed',f);bFig.title=f?'กลับสู่หน้าปกติ (F หรือ Esc)':'ขยายรูปเต็มจอ พร้อมแถบเล่นและคำอธิบายขั้น (F)';
+  bPage.setAttribute('aria-pressed',p);bPage.title=p?'ออกจากเต็มจอ (Esc)':'เต็มจอทั้งหน้า: ซ่อนแถบของเบราว์เซอร์'};
+const setFig=on=>{on=!!on;if(on===isFig())return;
+  if(on){sy=window.scrollY;b.classList.add('fsx-fig');window.scrollTo(0,0);
+    if(!fsEl()){own=true;reqFS().catch(()=>{own=false;tip('ขยายรูปเต็มหน้าต่างแล้ว · เบราว์เซอร์ไม่อนุญาตให้หน้านี้ซ่อนแถบของเบราว์เซอร์ กด F11 ถ้าต้องการเต็มจอจริง')})}}
+  else{b.classList.remove('fsx-fig');if(own){own=false;exitFS()}requestAnimationFrame(()=>window.scrollTo(0,sy))}
+  sync();relayout()};
+bFig.onclick=()=>setFig(!isFig());
+bPage.onclick=()=>{if(fsEl()){own=false;exitFS()}else reqFS().then(sync,()=>tip('เบราว์เซอร์ไม่อนุญาตให้หน้านี้เปิดเต็มจอ · กด F11 แทนได้ หรือเปิดไฟล์ในแท็บของตัวเอง'))};
+const onFS=()=>{if(!fsEl()&&own){own=false;setFig(false)}sync();relayout()};
+d.addEventListener('fullscreenchange',onFS);d.addEventListener('webkitfullscreenchange',onFS);
+d.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const h=$('help');if(h&&!h.hidden)return;
+  const t=e.target;if(t.isContentEditable||/^(TEXTAREA|SELECT)$/.test(t.tagName)||(t.tagName==='INPUT'&&!/^(checkbox|radio|range|button)$/.test(t.type)))return;
+  if(e.code==='KeyF'){e.preventDefault();if(!e.repeat)setFig(!isFig())}
+  else if(e.key==='Escape'&&isFig()){e.preventDefault();setFig(false)}});
+sync();window.FSX={setFig,get fig(){return isFig()},get full(){return !!fsEl()}};
+})();
 </script>
 </body>
 </html>

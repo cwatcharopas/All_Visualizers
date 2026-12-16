@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C Trace Visualizer · 01418113</title>
-<meta name="generator" content="C Trace Visualizer 1.2.3">
+<meta name="generator" content="C Trace Visualizer 1.2.5">
 <style>
 /* Sarabun font, embedded so every computer and projector shows the same text, also offline.
    Copyright 2018 The Sarabun Project Authors (https://github.com/cadsondemak/Sarabun)
@@ -200,7 +200,14 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); g
 #evals { margin: 0; padding: .4rem .7rem .5rem 1.6rem; font-size: .9rem; }
 #evals li { margin: .1rem 0; }
 #evals li.warn { color: #9b5300; }
-#evalsEmpty { padding: .4rem .7rem; font-size: .88rem; color: var(--muted); }
+/* v1.2.5: evaluation notes under the running frame; the call about to be made is marked on its line */
+.evalbox { margin: -.15rem 0 .5rem 1.2rem; border: 1.5px solid #9db2ea; border-left: 5px solid var(--accent); border-radius: 6px; background: #f4f7ff; }
+.evalbox .eh { display: flex; flex-wrap: wrap; gap: .2rem .55rem; align-items: baseline; font-size: .82rem; font-weight: 700; padding: .2rem .6rem; color: #1f3f8f; }
+.evalbox .eh .where { font-weight: 400; font-family: var(--mono); color: var(--muted); }
+.evalbox .eh .hint { font-weight: 400; color: var(--muted); }
+.evalbox #evals { padding-top: .1rem; }
+.evalbox #evals:empty { display: none; }
+.cl.cur-pre .callhl { background: #facc15; border-radius: 3px; box-shadow: 0 0 0 1.5px #a16207; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 700; }
 
 #mem { position: relative; padding: .55rem .7rem .7rem; }
 #arrows { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
@@ -305,6 +312,7 @@ kbd { font-family: var(--mono); font-size: .82em; border: 1px solid #c9c9cf; bor
     <label class="sw" title="แสดงที่อยู่จำลองของตัวแปร"><input type="checkbox" id="addrSw"> ที่อยู่</label>
     <button class="tbtn" id="fontDown" title="ลดขนาดตัวอักษร">A−</button>
     <button class="tbtn" id="fontUp" title="เพิ่มขนาดตัวอักษร">A+</button>
+    <button class="tbtn" id="fsBtn" type="button" title="เต็มจอ (F)" aria-label="เต็มจอ" aria-pressed="false"><svg class="fsic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fslb">เต็มจอ</span></button>
     <button class="tbtn" id="helpBtn" title="วิธีใช้">? วิธีใช้</button>
     <div id="exnote"></div>
   </div>
@@ -374,10 +382,6 @@ kbd { font-family: var(--mono); font-size: .82em; border: 1px solid #c9c9cf; bor
     </section>
   </div>
   <div id="rightcol">
-    <section class="panel">
-      <div class="ptitle">การคำนวณในขั้นนี้</div>
-      <ul id="evals"></ul><div id="evalsEmpty">ขั้นนี้ไม่มีการคำนวณนิพจน์</div>
-    </section>
     <section class="panel">
       <div class="ptitle"><div id="tabs"><button class="on" data-tab="mem">หน่วยความจำ</button><button data-tab="trace">ตารางติดตามค่า</button></div><span class="sub" id="memSub"></span></div>
       <div id="mem"><svg id="arrows"></svg><div id="memInner"></div></div>
@@ -2061,6 +2065,7 @@ M.fail = function (msg, line, extra) { throw new RunErr(msg, line || this.lastLi
 // ---------- snapshots ----------
 M.snap = function (kind, phase, line, text, extra) {
   extra = extra || {};
+  if (!extra.lib && kind !== 'pre' && kind !== 'back' && kind !== 'call') this.pendingPre = null;
   if (this.steps.length >= this.maxSteps && !extra.force) {
     let msg = 'หยุดที่ ' + this.maxSteps + ' ขั้น: โปรแกรมอาจวนลูปไม่รู้จบ';
     if (this.eofReads > 1) msg += ' (ข้อมูลใน stdin หมดแล้ว แต่ลูปยังอ่านต่อโดยไม่ตรวจ EOF โปรแกรมจริงจะค้างรอที่จุดนี้)';
@@ -2709,13 +2714,21 @@ M.callUser = function (name, args, node) {
   const fsym = this.prog.funcs.get(name);
   const def = fsym && (fsym.def || (fsym.target && fsym.target.def));
   if (!def) this.fail("undefined reference to `" + name + "': มีการประกาศ " + name + ' แต่ไม่มีนิยาม (ตัวฟังก์ชัน) ในโปรแกรม', node.line);
-  const userDepth = this.frames.filter(f => f.kind === 'user').length;
-  if (userDepth >= MAX_DEPTH) this.fail('stack overflow: เรียกฟังก์ชันซ้อนกันเกิน ' + MAX_DEPTH + ' ชั้น (frame เต็ม stack) มักเกิดจาก recursion ที่ไม่มีกรณีฐานหรือไม่เข้าใกล้กรณีฐาน', node.line, { overflow: true });
   if (node.viaPtr && !sameType(node.viaPtr, def.sym.type)) this.fail('เรียก ' + name + ' ผ่าน pointer ที่ประเภทไม่ตรงกับฟังก์ชัน (undefined behavior)', node.line);
   const argText = args.map((v, k) => this.fmtVal(def.params[k] ? def.params[k].type : node.args[k].ty, v)).join(', ');
+  const valText = name + '(' + argText + ')', srcText = this.S(node), hl = this.spanOf(node);
+  const callText = srcText && srcText.replace(/\s+/g, '') !== valText.replace(/\s+/g, '') ? srcText + ' คือ ' + valText : valText;
   if (this.pendingPop) {
-    this.snap('back', 'pre', this.lastLine, 'ได้รับ ' + this.pendingPop.label + (this.pendingPop.retText != null ? ' = ' + this.pendingPop.retText : '') + ' แล้ว แต่บรรทัดนี้ยังทำไม่เสร็จ ต่อไปจะเรียก ' + name + '(' + argText + ')');
+    this.pendingPre = null;
+    this.snap('back', 'pre', this.lastLine, 'ได้รับ ' + this.pendingPop.label + (this.pendingPop.retText != null ? ' = ' + this.pendingPop.retText : '') + ' แล้ว แต่บรรทัดนี้ยังทำไม่เสร็จ ต่อไปจะเรียก ' + callText, { hl, callSrc: srcText });
+  } else if (this.pendingPre) {
+    const pp = this.pendingPre; this.pendingPre = null;
+    const whole = pp.tops.some(t => t === node || (t && t.k === 'conv' && t.e === node));
+    const isVoid = def.ret && def.ret.k === 'void';
+    this.snap('pre', 'pre', this.lastLine, 'บรรทัดนี้ต้องเรียก ' + callText + ' ก่อน' + (!whole && !isVoid ? ' ส่วนที่เหลือของบรรทัดรอค่าที่ ' + name + ' ส่งกลับ' : ' แล้วรอให้ ' + name + ' ทำงานจนจบ') + ' · ยังไม่ได้เข้าไปทำงานในฟังก์ชัน', { hl, callSrc: srcText });
   }
+  const userDepth = this.frames.filter(f => f.kind === 'user').length;
+  if (userDepth >= MAX_DEPTH) this.fail('stack overflow: เรียกฟังก์ชันซ้อนกันเกิน ' + MAX_DEPTH + ' ชั้น (frame เต็ม stack) มักเกิดจาก recursion ที่ไม่มีกรณีฐานหรือไม่เข้าใกล้กรณีฐาน', node.line, { overflow: true });
   if (args.length !== def.params.length) this.fail('เรียก ' + name + ' ด้วยอาร์กิวเมนต์ ' + args.length + ' ตัว แต่นิยามรับ ' + def.params.length + ' ตัว (undefined behavior)', node.line);
   const caller = this.curFrame();
   const frame = { id: ++this.frameId, kind: 'user', fn: name, def, map: new Map(), vars: [], callLine: this.lastLine, callerFn: caller ? caller.fn : null, spSaved: this.mem.sp, label: name + '(' + argText + ')' };
@@ -2806,11 +2819,23 @@ M.full = function (fn) {
     if (this.tempObjs) { for (const o of this.tempObjs) this.mem.objs.delete(o.id); this.tempObjs = null; }
   }
 };
+// v1.2.5: the yellow step before a call is recorded at the call itself (after its arguments are computed),
+// so it can name and highlight that call; stmtPre only remembers that this statement calls a program function.
 M.stmtPre = function (e, line) {
   if (e && hasUserCall(e)) {
     this.lastLine = line;
-    this.snap('pre', 'pre', line, 'บรรทัดนี้เรียกฟังก์ชัน ' + firstCallName(e) + ' จึงต้องรอให้ฟังก์ชันนั้นทำงานจนจบก่อน แล้วบรรทัดนี้จึงทำต่อได้');
-  }
+    this.pendingPre = { line, tops: e.k === 'x' ? e.args : [e] };
+  } else this.pendingPre = null;
+};
+// where a node sits in the source: {line, c0, c1} on one line, or null (macro text, several lines)
+M.spanOf = function (n) {
+  const src = this.src || '';
+  if (!n || !(n.p1 > n.p0) || n.p1 > src.length || n.macro) return null;
+  const ls = src.lastIndexOf('\n', n.p0 - 1) + 1, nl = src.indexOf('\n', n.p0);
+  if (nl >= 0 && n.p1 > nl) return null;
+  let line = 1; for (let q = 0; q < ls; q++) if (src.charCodeAt(q) === 10) line++;
+  if (line !== n.line) return null;
+  return { line, c0: n.p0 - ls, c1: n.p1 - ls };
 };
 M.effects = function () {
   const parts = [];
@@ -5967,12 +5992,11 @@ function render() {
   }
   renderCode(st);
   renderPlayer(st);
-  if (!st) { $('memInner').innerHTML = ''; $('arrows').innerHTML = ''; $('evals').innerHTML = ''; $('evalsEmpty').classList.remove('hidden'); renderOut(null); renderStdin(null); $('trace').innerHTML = ''; $('exitline').textContent = ''; return; }
+  if (!st) { $('memInner').innerHTML = ''; $('arrows').innerHTML = ''; renderOut(null); renderStdin(null); $('trace').innerHTML = ''; $('exitline').textContent = ''; return; }
   renderDesc(st);
-  renderEvals(st);
   renderStdin(st);
   renderOut(st);
-  if (S.tab === 'mem') renderMem(st); else renderTrace(st);
+  if (S.tab === 'mem') { renderMem(st); renderEvals(st); } else renderTrace(st);
 }
 function renderPlayer(st) {
   const n = S.vis.length;
@@ -5996,11 +6020,19 @@ function renderDesc(st) {
   if (st.libPopped && S.showLib && !st.lib && st.libPopped.retText != null && !popped) pre += '<span class="pop">↩ ' + esc(st.libPopped.name) + ' ส่งกลับ ' + esc(st.libPopped.retText) + '</span> · ';
   $('desctext').innerHTML = pre + esc(st.text) + (st.kind === 'error' && st.errExtra && st.errExtra.limit ? '' : '');
 }
+// v1.2.5: the step's evaluation notes sit in a box right under the running frame (built by renderMem)
 function renderEvals(st) {
   const ul = $('evals');
+  if (!ul) return;
   const list = st.evals || [];
   ul.innerHTML = list.map(t => '<li' + (/^⚠/.test(t) ? ' class="warn"' : '') + '>' + esc(t) + '</li>').join('');
   $('evalsEmpty').classList.toggle('hidden', list.length > 0);
+  const box = ul.closest('.evalbox');
+  if (box && list.length && S.autoScroll !== false) {   // keep the notes in view without pushing the frame's top away
+    scrollIntoViewIfNeeded(box);
+    const top = $('memInner').querySelector('.frame.top'), lim = $('stick').getBoundingClientRect().bottom;
+    if (top && top.getBoundingClientRect().top < lim + 4) window.scrollBy({ top: top.getBoundingClientRect().top - lim - 8 });
+  }
 }
 
 // ---- code ----
@@ -6037,11 +6069,19 @@ function renderCode(st) {
   const nl = Math.max(S.lines.length, S.hl.length);
   for (let k = 0; k < nl; k++) {
     const ln = k + 1, m = marks[ln] || '';
-    html.push('<div class="cl ' + m + '" data-ln="' + ln + '"><span class="mk">' + (sym[m] || '') + '</span><span class="ln">' + ln + '</span><span class="ct">' + (S.hl[k] || '') + '</span></div>');
+    let ct = S.hl[k] || '';
+    if (st && st.hl && st.phase === 'pre' && st.hl.line === ln) ct = callHL(S.lines[k] || '', st.hl, st.callSrc);
+    html.push('<div class="cl ' + m + '" data-ln="' + ln + '"><span class="mk">' + (sym[m] || '') + '</span><span class="ln">' + ln + '</span><span class="ct">' + ct + '</span></div>');
   }
   $('code').innerHTML = html.join('');
   $('codeSub').textContent = S.ex && S.ex.user ? 'โปรแกรมที่เขียนเอง' : (S.ex ? S.ex.title : '');
   if (st) { const el = $('code').querySelector('.cl[data-ln="' + st.line + '"]'); if (el && S.autoScroll !== false) scrollIntoViewIfNeeded(el); }
+}
+// v1.2.5: the call that the next step enters, marked darker and underlined inside its line
+function callHL(text, h, srcText) {
+  if (!(h.c1 <= text.length && h.c0 < h.c1)) return highlight(text)[0] || '';
+  const part = t => t ? highlight(t).join('') : '';
+  return part(text.slice(0, h.c0)) + '<span class="callhl" title="ขั้นถัดไปจะเรียก ' + esc(srcText || '') + '">' + part(text.slice(h.c0, h.c1)) + '</span>' + part(text.slice(h.c1));
 }
 function scrollIntoViewIfNeeded(el) {
   const r = el.getBoundingClientRect(); const top = $('stick').getBoundingClientRect().bottom;
@@ -6148,6 +6188,10 @@ function renderMem(st) {
   const popped = poppedOf(st);
   if (popped) parts.push('<div class="popnote">✕ frame ของ ' + esc(popped.label) + ' ถูก pop ออกจาก stack แล้ว' + (popped.retText != null ? ' (ส่งค่า ' + esc(popped.retText) + ' กลับไปให้ผู้เรียก)' : '') + '</div>');
   if (st.libPopped && S.showLib && !st.lib) parts.push('<div class="popnote lib">✕ frame ของ ' + esc(st.libPopped.name) + ' ถูก pop แล้ว' + (st.libPopped.retText != null ? ' (ส่งกลับ ' + esc(st.libPopped.retText) + ')' : '') + '</div>');
+  if (nUser && st.kind !== 'end') {
+    const tf = st.frames.filter(f => f.kind === 'user').pop();
+    parts.push('<div class="evalbox"><div class="eh">▲ การคำนวณในขั้นนี้ <span class="where">ใน ' + esc(tf.label) + '</span><span class="hint" id="evalsEmpty">ขั้นนี้ไม่มีการคำนวณนิพจน์</span></div><ul id="evals"></ul></div>');
+  }
   if (st.kind === 'end') parts.push('<div class="empty">โปรแกรมจบแล้ว frame ทั้งหมดถูกคืน</div>');
   parts.push('</div>');
   // data area
@@ -6435,13 +6479,15 @@ const HELP = `
 <li><kbd>→</kbd> / <kbd>←</kbd> ไปหรือย้อนทีละขั้น · <kbd>Space</kbd> เล่น/หยุด · <kbd>Home</kbd> / <kbd>End</kbd> ขั้นแรก/สุดท้าย</li>
 <li><kbd>PageDown</kbd> / <kbd>PageUp</kbd> ไปหรือย้อนทีละบรรทัด โดยข้ามการทำงานภายในฟังก์ชันที่ถูกเรียก · <kbd>O</kbd> ทำฟังก์ชันนี้จนจบแล้วกลับไปที่ผู้เรียก</li>
 <li><kbd>+</kbd> / <kbd>-</kbd> ปรับความเร็ว · ปุ่ม A− / A+ ปรับขนาดตัวอักษร</li>
+<li><kbd>F</kbd> หรือปุ่ม เต็มจอ: เปิด/ปิดโหมดเต็มจอ (<kbd>Esc</kbd> ก็ออกได้) · ลากเส้นแบ่งระหว่างฝั่งซ้ายและขวาเพื่อปรับความกว้าง ดับเบิลคลิกเส้นแบ่งเพื่อคืนค่าเดิม (จอกว้างไม่ถึง 900 px จะเรียงเป็นคอลัมน์เดียว)</li>
 </ul>
 <h3>ส่วนต่าง ๆ</h3>
 <ul>
 <li><b>หน่วยความจำ:</b> frame ของแต่ละฟังก์ชันบน stack (main อยู่บนสุด) ตัวแปร global/static ใน data area และบล็อกที่จองด้วย malloc บน heap ลูกศรแสดงว่า pointer ชี้ไปที่ใด</li>
 <li><b>Standard Library:</b> การเรียก printf, scanf, malloc ฯลฯ แสดงเป็น frame เส้นประ (เห็นค่าที่ส่งเข้าไปและค่าที่ส่งกลับ แต่ไม่แสดงการทำงานภายใน) ปิดได้ด้วยสวิตช์ "แสดงขั้นของ Standard Library"</li>
 <li><b>ตารางติดตามค่า:</b> รวมทุกขั้นที่ค่าตัวแปรเปลี่ยน (เดิม → ใหม่) เหมือนตาราง trace ที่เขียนเอง คลิกแถวเพื่อกระโดดไปขั้นนั้น</li>
-<li><b>การคำนวณในขั้นนี้:</b> นิพจน์ถูกคำนวณทีละตัวดำเนินการ เช่น การหารจำนวนเต็ม การแปลงชนิด และ short-circuit</li>
+<li><b>การคำนวณในขั้นนี้:</b> กล่องใต้ frame ที่กำลังทำงาน (ในแท็บหน่วยความจำ) แสดงว่านิพจน์ถูกคำนวณทีละตัวดำเนินการอย่างไร เช่น การหารจำนวนเต็ม การแปลงชนิด และ short-circuit</li>
+<li><b>ขั้นเหลืองก่อนเรียกฟังก์ชัน:</b> ส่วนของบรรทัดที่จะเรียกในขั้นถัดไปถูกเน้นด้วยเหลืองเข้มและขีดเส้นใต้ เช่น <code>factorial(n-1)</code> ใน <code>return n * factorial(n-1);</code> ข้อความบอกค่า argument ที่คำนวณได้ และกล่องการคำนวณแสดงการคำนวณ argument นั้น ถ้าบรรทัดเรียกหลายฟังก์ชัน แต่ละครั้งมีขั้นเหลืองของตัวเอง</li>
 <li><b>stdin:</b> พิมพ์ข้อมูลไว้ล่วงหน้า แก้ได้ตลอดเวลา ส่วนที่อ่านไปแล้วจะถูกขีดฆ่า ส่วนที่อ่านในขั้นนี้ถูกไฮไลต์</li>
 <li><b>หน้าจอ terminal:</b> แสดงเหมือนพิมพ์ข้อมูลเองบน terminal: เมื่อโปรแกรมรออ่านบรรทัดใหม่ บรรทัดที่พิมพ์เข้าจะขึ้นบนจอแบบ<u>ขีดเส้นใต้</u> (echo) ซึ่งไม่ใช่สิ่งที่โปรแกรมพิมพ์ ปิดสวิตช์ "แสดงข้อความที่พิมพ์เข้า" เพื่อดูเฉพาะ stdout เหมือนรันด้วย <code>./a.out &lt; input.txt</code></li>
 </ul>
@@ -6458,6 +6504,167 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 window.CTVUI = { load: id => loadExample(EX.find(x => x.id === id)), state: S, go, curStep };
 })();
 
+</script>
+
+<style id="layout-tools-css">
+/* v-layout: fullscreen button + draggable divider between the two columns (same block in all three tools) */
+#fsBtn { display: inline-flex; align-items: center; gap: .3em; }
+#fsBtn .fsic { width: 1.1em; height: 1.1em; flex: none; }
+#fsBtn .fs-out { display: none; }
+html.is-fs #fsBtn .fs-in { display: none; }
+html.is-fs #fsBtn .fs-out { display: inline; }
+#fsBtn:disabled { opacity: .45; cursor: not-allowed; }
+html:fullscreen { background: var(--bg); overflow-y: auto; }
+html:-webkit-full-screen { background: var(--bg); overflow-y: auto; }
+main.hsplit { grid-template-columns: var(--split-cols, minmax(0, 1fr) .9rem minmax(0, 1fr)); column-gap: 0; }
+.hsplitter { position: relative; align-self: stretch; cursor: col-resize; touch-action: none; min-height: 4rem;
+  outline: none; border-radius: 4px; }
+.hsplitter::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px;
+  background: var(--line, #d9d9dc); border-radius: 1px; transition: background .12s, width .12s, margin .12s; }
+.hsplitter .grip { position: sticky; top: 45vh; display: block; width: .55rem; height: 2.6rem; margin: 0 auto;
+  border-radius: .3rem; background: var(--panel, #fff); border: 1.5px solid #9aa3b5;
+  background-image: radial-gradient(circle, #8a93a6 1.2px, transparent 1.4px); background-size: 100% .5rem;
+  background-position: center; }
+.hsplitter:hover::before, .hsplitter:focus-visible::before, html.spl-drag .hsplitter::before {
+  background: #3b5bdb; width: 4px; margin-left: -2px; }
+.hsplitter:hover .grip, .hsplitter:focus-visible .grip, html.spl-drag .hsplitter .grip { border-color: #3b5bdb; }
+.hsplitter:focus-visible { box-shadow: 0 0 0 2px #3b5bdb55; }
+html.spl-drag, html.spl-drag * { cursor: col-resize !important; user-select: none !important; }
+@media (max-width: 900px) {
+  main.hsplit { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .hsplitter { display: none; }
+}
+@media print { .hsplitter, #fsBtn { display: none; } }
+</style>
+
+<script id="layout-tools">
+/* v-layout: fullscreen (button + F key) and a draggable divider between the two columns.
+   The divider only changes main's grid columns; the tool redraws through its own resize listener. */
+(function () {
+  var CFG = { key: 'ctv-split', def: 0.4808 };
+  var LSget = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var LSset = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  /* ---------- divider ---------- */
+  var main = document.querySelector('main');
+  var cols = main ? Array.prototype.filter.call(main.children, function (c) { return c.nodeType === 1; }) : [];
+  if (main && cols.length === 2) {
+    var sp = document.createElement('div');
+    sp.className = 'hsplitter';
+    sp.setAttribute('role', 'separator');
+    sp.setAttribute('aria-orientation', 'vertical');
+    sp.setAttribute('aria-label', 'เส้นแบ่งฝั่งซ้ายและขวา');
+    sp.setAttribute('aria-valuemin', '15'); sp.setAttribute('aria-valuemax', '85');
+    sp.tabIndex = 0;
+    sp.title = 'ลากเพื่อปรับความกว้างของฝั่งซ้ายและขวา · ดับเบิลคลิกเพื่อคืนค่าเดิม · เลือกแล้วใช้ปุ่ม ← → ได้';
+    sp.innerHTML = '<span class="grip"></span>';
+    main.insertBefore(sp, cols[1]);
+    main.classList.add('hsplit');
+
+    var MINPX = 260;
+    var p = parseFloat(LSget(CFG.key));
+    if (!(p > 0 && p < 1)) p = CFG.def;
+    function inner() {
+      var cs = getComputedStyle(main);
+      return main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - sp.offsetWidth;
+    }
+    function clamp(v) {
+      var w = inner(), lo = 0.15, hi = 0.85;
+      if (w > 0) { lo = Math.max(lo, MINPX / w); hi = Math.min(hi, 1 - MINPX / w); }
+      if (lo > hi) return 0.5;
+      return Math.min(hi, Math.max(lo, v));
+    }
+    var raf = 0;
+    function notify() {   // let each tool redraw arrows/diagram exactly as on a window resize
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; window.dispatchEvent(new Event('resize')); });
+    }
+    function apply(v, save) {
+      p = clamp(v);
+      main.style.setProperty('--split-cols',
+        'minmax(0, ' + p.toFixed(4) + 'fr) .9rem minmax(0, ' + (1 - p).toFixed(4) + 'fr)');
+      sp.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      sp.setAttribute('aria-valuetext', 'ฝั่งซ้าย ' + Math.round(p * 100) + '%');
+      if (save) LSset(CFG.key, p.toFixed(4));
+      notify();
+    }
+    apply(p, false);
+
+    var dragging = false;
+    function fromX(x) {
+      var r = main.getBoundingClientRect(), cs = getComputedStyle(main);
+      var left = r.left + parseFloat(cs.paddingLeft) + main.clientLeft;
+      return (x - left - sp.offsetWidth / 2) / inner();
+    }
+    sp.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      dragging = true; sp.setPointerCapture(e.pointerId);
+      document.documentElement.classList.add('spl-drag');
+      e.preventDefault();
+    });
+    sp.addEventListener('pointermove', function (e) { if (dragging) apply(fromX(e.clientX), false); });
+    function end(e) {
+      if (!dragging) return;
+      dragging = false;
+      try { sp.releasePointerCapture(e.pointerId); } catch (er) {}
+      document.documentElement.classList.remove('spl-drag');
+      apply(p, true);
+    }
+    sp.addEventListener('pointerup', end);
+    sp.addEventListener('pointercancel', end);
+    sp.addEventListener('dblclick', function () { apply(CFG.def, true); });
+    sp.addEventListener('keydown', function (e) {
+      var d = 0;
+      if (e.key === 'ArrowLeft') d = -0.02; else if (e.key === 'ArrowRight') d = 0.02;
+      else if (e.key === 'Home') { apply(0, true); }
+      else if (e.key === 'End') { apply(1, true); }
+      else if (e.key === 'Enter' || e.key === ' ') { apply(CFG.def, true); }
+      else return;
+      if (d) apply(p + d * (e.shiftKey ? 3 : 1), true);
+      e.preventDefault(); e.stopPropagation();   // keep the player's ← → Home End off while the divider has focus
+    });
+    // keep the split legal when the window (or the font) changes
+    window.addEventListener('resize', function () { if (!dragging) { var q = clamp(p); if (Math.abs(q - p) > 1e-4) apply(q, false); } });
+    window.LayoutTools = { split: function (v) { if (v == null) return p; apply(v, true); }, defaultSplit: CFG.def };
+  }
+
+  /* ---------- fullscreen ---------- */
+  var btn = document.getElementById('fsBtn');
+  var root = document.documentElement;
+  var can = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function upd() {
+    var on = isFs();
+    root.classList.toggle('is-fs', on);
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var lb = btn.querySelector('.fslb');
+    if (lb) lb.textContent = on ? 'ออกจากเต็มจอ' : 'เต็มจอ';
+    btn.title = !can ? 'หน้านี้ถูกฝังอยู่ในหน้าเว็บอื่นที่ไม่อนุญาตให้เต็มจอ: เปิดไฟล์นี้ในแท็บของตัวเองแล้วกดอีกครั้ง'
+      : on ? 'ออกจากเต็มจอ (F หรือ Esc)' : 'เต็มจอ (F)';
+    btn.setAttribute('aria-label', on ? 'ออกจากเต็มจอ' : 'เต็มจอ');
+  }
+  function toggleFs() {
+    if (!can) return;
+    if (isFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    var r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    if (r && r.catch) r.catch(function () {});
+  }
+  if (btn) { btn.disabled = !can; btn.addEventListener('click', toggleFs); }
+  document.addEventListener('fullscreenchange', upd);
+  document.addEventListener('webkitfullscreenchange', upd);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'f' && e.key !== 'F') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable ||
+        (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range'))) return;
+    var dlg = document.querySelector('dialog[open]');
+    if (dlg) return;
+    e.preventDefault(); toggleFs();
+  });
+  upd();
+})();
 </script>
 </body>
 </html>
